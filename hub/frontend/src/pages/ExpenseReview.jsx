@@ -189,7 +189,14 @@ export default function ExpenseReview() {
         </div>
       </section>
 
-      <ReceiptDetailModal receipt={selectedReceipt} onClose={() => setSelectedReceipt(null)} />
+      <ReceiptDetailModal
+        receipt={selectedReceipt}
+        onClose={() => setSelectedReceipt(null)}
+        onReviewed={(updated) => {
+          setSelectedReceipt(updated);
+          loadReceipts();
+        }}
+      />
     </div>
   );
 }

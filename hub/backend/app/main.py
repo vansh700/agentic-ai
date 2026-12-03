@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from .config import CORS_ORIGINS, ENVIRONMENT, HUB_DIR
 from .loader import import_expense, import_veridian, load_agents
 from .routes import expense, it_support, platform
+from .services.expense_service import init_expense_audit_table
 
 logging.basicConfig(
     level=logging.INFO,
@@ -28,6 +29,7 @@ async def lifespan(app: FastAPI):
     veridian_store = import_veridian("data_store").store
 
     expense_db.init_db()
+    init_expense_audit_table()
     veridian_store.load()
     logger.info(
         "Enterprise AI Operations Hub started (env=%s, expense_db=%s)",

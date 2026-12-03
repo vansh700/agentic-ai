@@ -74,6 +74,12 @@ class TicketCreate(BaseModel):
     session_id: Optional[str] = None
 
 
+class TicketUpdate(BaseModel):
+    """Schema for updating prototype ticket status and operational notes."""
+    status: str
+    notes: Optional[str] = None
+
+
 # ─── Chat (Phase 4 stub) ───────────────────────────────────────────────────────
 
 class ChatMessage(BaseModel):

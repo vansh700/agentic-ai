@@ -48,26 +48,13 @@ def _generate_policy_grounded_fallback(request: ChatRequest, retrieval: Retrieva
     Active whenever the LLM API encounters rate limits (429), connection limits, or service unavailability.
     Guarantees 100% policy-accurate responses grounded strictly in the retrieved knowledge base.
     """
-    msg = (request.message or "").lower()
+    msg = (request.message or "").lower().strip()
 
-    # 1. Check existing active tickets
-    for t in retrieval.tickets:
-        if t.active:
-            return AgentDecision(
-                intent="existing_ticket_inquiry",
-                sources=t.linked_policy + [t.ticket_id],
-                decision="RESOLVE_DIRECTLY",
-                requires_escalation=False,
-                ticket_required=False,
-                response=(
-                    f"Hello {request.employee_name or 'there'}. I have verified our system records: your request "
-                    f"is actively tracked under ticket [{t.ticket_id}] with status '{t.status}'. "
-                    f"Assigned team: {t.assigned_team}. Our team is currently progressing your case."
-                ),
-            )
-
-    # 2. Check Security / Phishing
-    if any(k in msg for k in ["phish", "suspicious email", "ceo", "transfer fund", "malware", "virus", "hacked", "ransomware", "unauthorized"]):
+    # 1. Always prioritize Security / Phishing incidents first (KB-09 overrides normal flows)
+    if any(k in msg for k in [
+        "phish", "suspicious email", "ceo", "cfo", "transfer fund", "wire transfer",
+        "malware", "virus", "hacked", "ransomware", "unauthorized", "external domain"
+    ]):
         return AgentDecision(
             intent="security_incident",
             sources=["KB-09"],
@@ -83,182 +70,238 @@ def _generate_policy_grounded_fallback(request: ChatRequest, retrieval: Retrieva
             ),
         )
 
-    # 3. Match against retrieved KB entries
-    kb_ids = [e.id for e in retrieval.kb_entries]
-
-    if "KB-01" in kb_ids or any(w in msg for w in ["password", "lockout", "locked", "login attempt"]):
-        if any(w in msg for w in ["lock", "locked", "5", "6", "attempt", "blocked"]):
-            return AgentDecision(
-                intent="password_lockout",
-                sources=["KB-01"],
-                decision="ROUTE_TO_DEPARTMENT",
-                requires_escalation=False,
-                ticket_required=True,
-                response=(
-                    "According to KB-01 (Password Reset), accounts locked after 5 failed attempts cannot be unlocked "
-                    "via self-service and require manual IT Support intervention. I have logged a support ticket for IT Support "
-                    "to manually verify your identity and unlock your account."
-                ),
-            )
+    # 2. Detect out-of-scope privileged requests (e.g., server admin / payroll root access)
+    if any(k in msg for k in ["admin access", "root access", "server admin", "payroll permission", "reporting server"]):
         return AgentDecision(
-            intent="password_reset",
-            sources=["KB-01"],
-            decision="PROVIDE_INSTRUCTIONS",
-            requires_escalation=False,
-            ticket_required=False,
-            response=(
-                "According to KB-01 (Password Reset), employees can reset their password through the self-service portal "
-                "at https://identity.veridian-corp.example. If your account is locked after 5 failed attempts, please contact IT Support."
-            ),
-        )
-
-    if "KB-02" in kb_ids or "vpn" in msg:
-        if "contractor" in msg or "contractor" in (request.employee_name or "").lower():
-            return AgentDecision(
-                intent="contractor_vpn_request",
-                sources=["KB-02"],
-                decision="ROUTE_TO_DEPARTMENT",
-                requires_escalation=True,
-                ticket_required=False,
-                escalation_reason="Contractor VPN access requires manager approval.",
-                response=(
-                    "According to KB-02 (VPN Access), contractor VPN access is not automatic and requires manager approval "
-                    "plus an access request form. Please have your reporting manager submit the authorization form to IT."
-                ),
-            )
-        return AgentDecision(
-            intent="vpn_credentials_renewal",
-            sources=["KB-02"],
-            decision="PROVIDE_INSTRUCTIONS",
-            requires_escalation=False,
-            ticket_required=False,
-            response=(
-                "According to KB-02 (VPN Access), full-time employees receive VPN access automatically, but credentials "
-                "expire every 90 days. You must renew your credentials through the self-service identity portal."
-            ),
-        )
-
-    if "KB-07" in kb_ids or any(w in msg for w in ["guest", "wi-fi", "wifi", "visitor"]):
-        return AgentDecision(
-            intent="guest_wifi_access",
-            sources=["KB-07"],
-            decision="RESOLVE_DIRECTLY",
-            requires_escalation=False,
-            ticket_required=False,
-            response=(
-                "According to KB-07 (Guest Wi-Fi Access), guest Wi-Fi credentials are valid for 24 hours. "
-                "Any employee can generate credentials instantly at the front-desk kiosk for their visitors. No IT ticket is required."
-            ),
-        )
-
-    if "KB-04" in kb_ids or any(w in msg for w in ["software", "install", "figma", "grammarly", "catalog", "extension"]):
-        return AgentDecision(
-            intent="software_installation_review",
-            sources=["KB-04"],
-            decision="ROUTE_TO_DEPARTMENT",
-            requires_escalation=True,
-            ticket_required=False,
-            escalation_reason="Non-catalog software requires IT Security review.",
-            response=(
-                "According to KB-04 (Software Installation), approved catalog software can be self-installed from the Software Center. "
-                "Any software not in the catalog requires an IT Security review, which takes 3–5 business days. "
-                "Your request has been routed to IT Security for assessment."
-            ),
-        )
-
-    if "KB-05" in kb_ids or "printer" in msg or "print" in msg:
-        return AgentDecision(
-            intent="printer_troubleshooting",
-            sources=["KB-05"],
-            decision="PROVIDE_INSTRUCTIONS",
-            requires_escalation=False,
-            ticket_required=False,
-            response=(
-                "According to KB-05 (Printer Troubleshooting), please follow these documented steps: "
-                "1) Check the printer queue to cancel any stalled jobs, "
-                "2) Restart your local print spooler service. "
-                "If the problem persists, please reply with the printer asset tag so an on-site IT ticket can be logged."
-            ),
-        )
-
-    if "KB-06" in kb_ids or any(w in msg for w in ["mailbox", "inbox", "quota", "storage", "email limit"]):
-        return AgentDecision(
-            intent="mailbox_quota",
-            sources=["KB-06"],
-            decision="PROVIDE_INSTRUCTIONS",
-            requires_escalation=False,
-            ticket_required=False,
-            response=(
-                "According to KB-06 (Email Mailbox Quota), the standard mailbox limit is 25GB. Please archive older emails. "
-                "Quota increases above 25GB (up to a maximum of 50GB) require manager approval."
-            ),
-        )
-
-    if "KB-08" in kb_ids or "expense" in msg:
-        if any(w in msg for w in ["login", "credential", "invalid", "existing", "cannot log", "can't log"]):
-            return AgentDecision(
-                intent="expense_software_login",
-                sources=["KB-08"],
-                decision="CREATE_TICKET",
-                requires_escalation=False,
-                ticket_required=True,
-                response=(
-                    "According to KB-08 (Expense Software Access), IT Support handles technical and login issues for existing accounts. "
-                    "I have logged a support ticket for IT Support to assist with your login issue."
-                ),
-            )
-        return AgentDecision(
-            intent="expense_software_access",
-            sources=["KB-08"],
-            decision="ROUTE_TO_DEPARTMENT",
-            requires_escalation=True,
-            ticket_required=False,
-            response=(
-                "According to KB-08 (Expense Software Access), new access requests are strictly owned and processed by the Finance department. "
-                "IT Support cannot approve new expense tool access. Please submit your access request to Finance."
-            ),
-        )
-
-    if "KB-10" in kb_ids or any(w in msg for w in ["wfh", "work from home", "monitor", "chair", "home office"]):
-        return AgentDecision(
-            intent="wfh_equipment_allowance",
-            sources=["KB-10"],
-            decision="ROUTE_TO_DEPARTMENT",
-            requires_escalation=True,
-            ticket_required=False,
-            escalation_reason="WFH equipment requires manager sign-off and Finance processing.",
-            response=(
-                "According to KB-10 (Work-From-Home Equipment), employees working remotely more than 3 days per week "
-                "are eligible for a one-time chair/monitor allowance. This requires manager sign-off and Finance processing "
-                "before IT can dispatch the equipment."
-            ),
-        )
-
-    if any(k in kb_ids for k in ["KB-03", "ASSET-01"]) or "laptop" in msg or "screen" in msg:
-        return AgentDecision(
-            intent="laptop_hardware_issue",
-            sources=["KB-03", "ASSET-01"],
-            decision="CREATE_TICKET",
+            intent="unsupported_privileged_access",
+            sources=[],
+            decision="ESCALATE_TO_HUMAN",
             requires_escalation=True,
             ticket_required=True,
-            escalation_reason="Hardware failure or early replacement inspection required.",
+            escalation_reason="Privileged server/payroll admin access is outside standard IT support KB scope.",
             response=(
-                "According to KB-03 (Laptop Replacement) and ASSET-01 (Asset Management Policy), laptops are eligible for "
-                "standard replacement after 3 years or upon verified hardware failure. Early replacement outside the 4-year cycle "
-                "requires Finance sign-off. I have logged an IT support ticket for hardware inspection."
+                "I don't have a documented policy allowing IT support to grant server admin or payroll permissions "
+                "in the current IT support knowledge base. Your request has been escalated for human review by IT Security and Finance."
             ),
         )
 
-    # 4. Out-of-scope / Vague fallback
-    if len(msg.split()) <= 6 or any(w in msg for w in ["help", "setup", "not working", "things"]):
+    # 3. Detect vague/insufficient requests before matching weak generic keywords
+    has_specific_topic = any(
+        k in msg
+        for k in [
+            "password", "lockout", "locked", "vpn", "guest", "wi-fi", "wifi", "visitor",
+            "laptop", "screen", "flicker", "printer", "spooler", "mailbox", "inbox", "quota",
+            "expense", "software", "install", "grammarly", "figma", "extension",
+            "wfh", "work from home", "monitor", "chair", "phish", "malware",
+        ]
+    )
+    if not has_specific_topic and (
+        len(msg.split()) <= 6
+        or any(w in msg for w in ["things are not working", "issues with my it setup", "can someone help"])
+    ):
         return AgentDecision(
             intent="unclear_issue",
             sources=[],
             decision="REQUEST_MORE_INFORMATION",
             requires_escalation=False,
             ticket_required=False,
-            response="I would like to help you with your IT issue. Could you please provide more details or the specific error message you are seeing?",
+            response=(
+                "I would like to help you with your IT issue. Could you please clarify which specific system, "
+                "device, or application is affected and share any error message you are seeing?"
+            ),
         )
+
+    # 4. Check existing active tickets belonging to this employee
+    for t in retrieval.tickets:
+        if t.active:
+            return AgentDecision(
+                intent="existing_ticket_inquiry",
+                sources=t.linked_policy + [t.ticket_id],
+                decision="RESOLVE_DIRECTLY",
+                requires_escalation=False,
+                ticket_required=False,
+                response=(
+                    f"Hello {request.employee_name or 'there'}. I have verified our system records: your request "
+                    f"is actively tracked under ticket [{t.ticket_id}] with status '{t.status}'. "
+                    f"Assigned team: {t.assigned_team}. Our team is currently progressing your case."
+                ),
+            )
+
+    # 5. Dispatch by highest-ranked retrieved KB entry (preserving retrieval relevance order)
+    kb_ids = [e.id for e in retrieval.kb_entries]
+    top_kb = kb_ids[0] if kb_ids else None
+
+    def _build_kb_decision(kb_id: str) -> Optional[AgentDecision]:
+        if kb_id == "KB-07":
+            return AgentDecision(
+                intent="guest_wifi_access",
+                sources=["KB-07"],
+                decision="RESOLVE_DIRECTLY",
+                requires_escalation=False,
+                ticket_required=False,
+                response=(
+                    "According to KB-07 (Guest Wi-Fi Access), guest Wi-Fi credentials are valid for 24 hours. "
+                    "Any employee can generate credentials instantly at the front-desk kiosk for their visitors. No IT ticket is required."
+                ),
+            )
+        if kb_id == "KB-01":
+            if any(w in msg for w in ["lock", "locked", "5", "6", "six", "attempt", "blocked"]):
+                return AgentDecision(
+                    intent="password_lockout",
+                    sources=["KB-01"],
+                    decision="ROUTE_TO_DEPARTMENT",
+                    requires_escalation=False,
+                    ticket_required=True,
+                    response=(
+                        "According to KB-01 (Password Reset), accounts locked after 5 failed attempts cannot be unlocked "
+                        "via self-service and require manual IT Support intervention. I have logged a support ticket for IT Support "
+                        "to manually verify your identity and unlock your account."
+                    ),
+                )
+            return AgentDecision(
+                intent="password_reset",
+                sources=["KB-01"],
+                decision="PROVIDE_INSTRUCTIONS",
+                requires_escalation=False,
+                ticket_required=False,
+                response=(
+                    "According to KB-01 (Password Reset), employees can reset their password through the self-service portal "
+                    "at https://identity.veridian-corp.example. If your account is locked after 5 failed attempts, please contact IT Support."
+                ),
+            )
+        if kb_id == "KB-02":
+            if "contractor" in msg or "contractor" in (request.employee_name or "").lower():
+                return AgentDecision(
+                    intent="contractor_vpn_request",
+                    sources=["KB-02"],
+                    decision="ROUTE_TO_DEPARTMENT",
+                    requires_escalation=True,
+                    ticket_required=False,
+                    escalation_reason="Contractor VPN access requires manager approval.",
+                    response=(
+                        "According to KB-02 (VPN Access), contractor VPN access is not automatic and requires manager approval "
+                        "plus an access request form. Please have your reporting manager submit the authorization form to IT."
+                    ),
+                )
+            return AgentDecision(
+                intent="vpn_credentials_renewal",
+                sources=["KB-02"],
+                decision="PROVIDE_INSTRUCTIONS",
+                requires_escalation=False,
+                ticket_required=False,
+                response=(
+                    "According to KB-02 (VPN Access), full-time employees receive VPN access automatically, but credentials "
+                    "expire every 90 days. You must renew your credentials through the self-service identity portal."
+                ),
+            )
+        if kb_id == "KB-04":
+            return AgentDecision(
+                intent="software_installation_review",
+                sources=["KB-04"],
+                decision="ROUTE_TO_DEPARTMENT",
+                requires_escalation=True,
+                ticket_required=False,
+                escalation_reason="Non-catalog software requires IT Security review.",
+                response=(
+                    "According to KB-04 (Software Installation), approved catalog software can be self-installed from the Software Center. "
+                    "Any software not in the catalog requires an IT Security review, which takes 3–5 business days. "
+                    "Your request has been routed to IT Security for assessment."
+                ),
+            )
+        if kb_id == "KB-05":
+            return AgentDecision(
+                intent="printer_troubleshooting",
+                sources=["KB-05"],
+                decision="PROVIDE_INSTRUCTIONS",
+                requires_escalation=False,
+                ticket_required=False,
+                response=(
+                    "According to KB-05 (Printer Troubleshooting), please follow these documented steps: "
+                    "1) Check the printer queue to cancel any stalled jobs, "
+                    "2) Restart your local print spooler service. "
+                    "If the problem persists, please reply with the printer asset tag so an on-site IT ticket can be logged."
+                ),
+            )
+        if kb_id == "KB-06":
+            return AgentDecision(
+                intent="mailbox_quota",
+                sources=["KB-06"],
+                decision="PROVIDE_INSTRUCTIONS",
+                requires_escalation=False,
+                ticket_required=False,
+                response=(
+                    "According to KB-06 (Email Mailbox Quota), the standard mailbox limit is 25GB. Please archive older emails. "
+                    "Quota increases above 25GB (up to a maximum of 50GB) require manager approval."
+                ),
+            )
+        if kb_id == "KB-08":
+            if any(w in msg for w in ["login", "log in", "credential", "invalid", "existing", "cannot log", "can't log"]):
+                return AgentDecision(
+                    intent="expense_software_login",
+                    sources=["KB-08"],
+                    decision="CREATE_TICKET",
+                    requires_escalation=False,
+                    ticket_required=True,
+                    response=(
+                        "According to KB-08 (Expense Software Access), IT Support handles technical and login issues for existing accounts. "
+                        "I have logged a support ticket for IT Support to assist with your login issue."
+                    ),
+                )
+            return AgentDecision(
+                intent="expense_software_access",
+                sources=["KB-08"],
+                decision="ROUTE_TO_DEPARTMENT",
+                requires_escalation=True,
+                ticket_required=False,
+                response=(
+                    "According to KB-08 (Expense Software Access), new access requests are strictly owned and processed by the Finance department. "
+                    "IT Support cannot approve new expense tool access. Please submit your access request to Finance."
+                ),
+            )
+        if kb_id == "KB-10":
+            return AgentDecision(
+                intent="wfh_equipment_allowance",
+                sources=["KB-10"],
+                decision="ROUTE_TO_DEPARTMENT",
+                requires_escalation=True,
+                ticket_required=False,
+                escalation_reason="WFH equipment requires manager sign-off and Finance processing.",
+                response=(
+                    "According to KB-10 (Work-From-Home Equipment), employees working remotely more than 3 days per week "
+                    "are eligible for a one-time chair/monitor allowance. This requires manager sign-off and Finance processing "
+                    "before IT can dispatch the equipment."
+                ),
+            )
+        if kb_id in ("KB-03", "ASSET-01"):
+            return AgentDecision(
+                intent="laptop_hardware_issue",
+                sources=["KB-03", "ASSET-01"],
+                decision="CREATE_TICKET",
+                requires_escalation=True,
+                ticket_required=True,
+                escalation_reason="Hardware failure or early replacement inspection required.",
+                response=(
+                    "According to KB-03 (Laptop Replacement) and ASSET-01 (Asset Management Policy), laptops are eligible for "
+                    "standard replacement after 3 years or upon verified hardware failure. Early replacement outside the 4-year cycle "
+                    "requires Finance sign-off. I have logged an IT support ticket for hardware inspection."
+                ),
+            )
+        return None
+
+    # Explicit strong-signal disambiguation before falling back to top_kb
+    if any(w in msg for w in ["guest", "wi-fi", "wifi", "visitor"]):
+        return _build_kb_decision("KB-07")  # type: ignore[return-value]
+    if "vpn" in msg:
+        return _build_kb_decision("KB-02")  # type: ignore[return-value]
+    if any(w in msg for w in ["password", "lockout", "locked"]):
+        return _build_kb_decision("KB-01")  # type: ignore[return-value]
+    if "expense" in msg:
+        return _build_kb_decision("KB-08")  # type: ignore[return-value]
+
+    if top_kb:
+        matched = _build_kb_decision(top_kb)
+        if matched:
+            return matched
 
     return AgentDecision(
         intent="unsupported_request",

@@ -4,7 +4,7 @@
 - [x] **Phase 0**: Discovery and Baseline
 - [x] **Phase 1**: Architecture and Integration Plan
 - [x] **Phase 2**: Unified Application Shell
-- [ ] **Phase 3**: Agent Functionality and Upgrades
+- [x] **Phase 3**: Agent Functionality and Upgrades
 - [ ] **Phase 4**: Testing and Hardening
 - [ ] **Phase 5**: Live Demo and Documentation
 
@@ -97,3 +97,26 @@
 ### Remaining Tasks (Scheduled for Phase 3)
 - Agent 1: Human review approve/reject/resubmit endpoint + UI buttons, PDF handling, realistic clean & problematic sample receipts, replace hardcoded `"2 min"` approval time, unique mock receipt IDs, and Expense audit table.
 - Agent 2: Fix fallback bugs (`retriever.py` cross-employee ticket leakage, `KB-09` priority, `KB-01`/`KB-02`/`KB-07` priority ordering), persist runtime IT tickets & audit logs to `hub/data/veridian_runtime.db`, and add prototype ticket status update (`PATCH /api/it/tickets/{id}`).
+
+---
+
+## Phase 3 — Agent Functionality and Upgrades (2026-12-03)
+
+### What Was Done
+1. **Agent 2 (Veridian IT Support) Fixes & Upgrades:**
+   - Fixed cross-employee ticket hijacking in `Agentic_AI_Second_Project-main/backend/app/agent/retriever.py` (tickets now match only requesting employee or explicit `TKT-XXX` mentions).
+   - Fixed fallback priority ordering in `orchestrator.py` (`KB-09` Security Escalation first, explicit out-of-scope admin/payroll escalation, vague request handling, and relevance-ordered KB dispatch so `KB-07` Guest Wi-Fi is not shadowed by `KB-02`/`KB-01`). All **32/32** scenarios in `test_all_15_requests.py` now pass offline.
+   - Added SQLite persistence (`VERIDIAN_RUNTIME_DB_PATH` → `hub/data/veridian_runtime.db`) and `PATCH /api/it/tickets/{ticket_id}` in `data_store.py`, `models/schemas.py`, and `routes/tickets.py`.
+2. **Agent 1 (Expense Processing) Upgrades:**
+   - Created `hub/backend/app/services/expense_service.py` with strict file validation (JPG/PNG/PDF, `<= 10 MB`, corrupt-file `400` rejection), Gemini multimodal PDF+image support (`google-genai`), explicit `extractionSource` / `isMock` / `extractionNote` provenance, and unique demo IDs (`rcpt_demo_<hex>`).
+   - Added realistic demo sample modes (`clean`, `problematic` $85 + wine, `low_confidence` <80%, `mixed` bulk).
+   - Added `POST /api/expense/receipts/{receipt_id}/review` (preserving `original_approval` & `original_compliance` via deep copy), `GET /api/expense/policies` (clearly marked demo policy), `GET /api/expense/audit` (`expense_audit_logs` table), and real computed `averageProcessingMs` in `GET /api/expense/analytics/dashboard`.
+3. **Unified Frontend Upgrades (`hub/frontend`):**
+   - Added clean/flagged/low-confidence demo buttons in `ExpenseWorkspace.jsx`, Human Reviewer controls in `ReceiptDetailModal.jsx` + `ExpenseReview.jsx`, prototype ticket status update controls in `ITTicketDesk.jsx`, live policy config loading in `KnowledgeBase.jsx`, and measured latency display in `AnalyticsReports.jsx`.
+
+### Bugs Discovered & Fixed in Phase 3
+- Shallow-copy bug in `apply_human_review()` where `original_approval` shared a reference with `approval` before updating `recommendation` — fixed with `copy.deepcopy()` and verified by unit test.
+
+### Remaining Tasks (Scheduled for Phase 4 & 5)
+- Expand `hub/backend/tests/` for comprehensive negative testing, duplicate handling, error handling, restart persistence, and cross-agent isolation.
+- Finalize `USER_GUIDE.md`, `DEMO_SCRIPT.md`, `PRESENTATION_GUIDE.md`, and `KNOWN_LIMITATIONS.md`.

@@ -9,6 +9,32 @@ export default function ITTicketDesk({ kbMap, onOpenKB }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedTicket, setSelectedTicket] = useState(null);
+  const [editStatus, setEditStatus] = useState('Open');
+  const [editNotes, setEditNotes] = useState('');
+  const [savingTicket, setSavingTicket] = useState(false);
+
+  const openTicketModal = (ticket) => {
+    setSelectedTicket(ticket);
+    setEditStatus(ticket.status || 'Open');
+    setEditNotes(ticket.notes || '');
+  };
+
+  const handleSaveTicket = async () => {
+    if (!selectedTicket) return;
+    setSavingTicket(true);
+    try {
+      const updated = await itApi.updateTicket(selectedTicket.ticket_id, {
+        status: editStatus,
+        notes: editNotes,
+      });
+      setSelectedTicket(updated);
+      await loadTickets();
+    } catch (err) {
+      setError(err.message || 'Failed to update ticket.');
+    } finally {
+      setSavingTicket(false);
+    }
+  };
 
   const loadTickets = useCallback(async () => {
     setLoading(true);
@@ -173,7 +199,7 @@ export default function ITTicketDesk({ kbMap, onOpenKB }) {
                       </div>
                     </td>
                     <td>
-                      <button type="button" className="btn btn-sm btn-secondary" onClick={() => setSelectedTicket(t)}>
+                      <button type="button" className="btn btn-sm btn-secondary" onClick={() => openTicketModal(t)}>
                         Inspect
                       </button>
                     </td>
@@ -223,6 +249,33 @@ export default function ITTicketDesk({ kbMap, onOpenKB }) {
                   <div className="callout-box">{selectedTicket.notes}</div>
                 </div>
               )}
+
+              <div className="modal-section">
+                <div className="modal-section-label">Update Prototype Ticket Status</div>
+                <div className="form-stack">
+                  <select className="input-control" value={editStatus} onChange={(e) => setEditStatus(e.target.value)}>
+                    <option value="Open">Open</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Pending Finance">Pending Finance</option>
+                    <option value="Pending Security Review">Pending Security Review</option>
+                    <option value="Escalated to Security">Escalated to Security</option>
+                    <option value="Resolved">Resolved</option>
+                    <option value="Rejected">Rejected</option>
+                  </select>
+                  <input
+                    type="text"
+                    className="input-control"
+                    placeholder="Operational notes…"
+                    value={editNotes}
+                    onChange={(e) => setEditNotes(e.target.value)}
+                  />
+                  <div>
+                    <button type="button" className="btn btn-sm btn-indigo" disabled={savingTicket} onClick={handleSaveTicket}>
+                      {savingTicket ? 'Saving…' : 'Save Ticket Update'}
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
             <div className="modal-footer">
               <span className="text-xs text-muted">Prototype ticket ID (no external ITSM linked)</span>

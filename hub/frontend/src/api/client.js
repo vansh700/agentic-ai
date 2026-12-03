@@ -50,6 +50,14 @@ export const expenseApi = {
   getReceipt: (receiptId) => requestJson(`/expense/receipts/${encodeURIComponent(receiptId)}`),
   getEmployeeReceipts: (employeeId, limit = 50) =>
     requestJson(`/expense/receipts/employee/${encodeURIComponent(employeeId)}?limit=${limit}`),
+  reviewReceipt: (receiptId, payload) =>
+    requestJson(`/expense/receipts/${encodeURIComponent(receiptId)}/review`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  getPolicies: () => requestJson('/expense/policies'),
+  getAudit: (limit = 100) => requestJson(`/expense/audit?limit=${limit}`),
 };
 
 export const itApi = {
@@ -71,5 +79,11 @@ export const itApi = {
   getRequests: () => requestJson('/it/requests'),
   getTickets: () => requestJson('/it/tickets'),
   getTicket: (id) => requestJson(`/it/tickets/${encodeURIComponent(id)}`),
+  updateTicket: (id, payload) =>
+    requestJson(`/it/tickets/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
   getAudit: (limit = 100) => requestJson(`/it/audit?limit=${limit}`),
 };

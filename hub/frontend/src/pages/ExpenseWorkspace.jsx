@@ -33,13 +33,14 @@ export default function ExpenseWorkspace({ onNavigate }) {
     await runSingleParse(singleFile);
   };
 
-  const runSingleParse = async (fileToUpload) => {
+  const runSingleParse = async (fileToUpload, sampleType = '') => {
     setSingleLoading(true);
     setSingleError(null);
     const fd = new FormData();
     fd.append('employeeId', employeeId.trim() || 'emp_demo');
     fd.append('departmentId', departmentId);
     fd.append('image', fileToUpload);
+    if (sampleType) fd.append('sampleType', sampleType);
 
     try {
       const res = await expenseApi.parseReceipt(fd);
@@ -51,11 +52,11 @@ export default function ExpenseWorkspace({ onNavigate }) {
     }
   };
 
-  const handleSampleReceipt = async () => {
-    const sampleBlob = new Blob(['DEMO_SAMPLE_RECEIPT_CHIPOTLE_12_99'], { type: 'image/png' });
-    const file = new File([sampleBlob], 'sample_demo_receipt.png', { type: 'image/png' });
+  const handleSampleReceipt = async (sampleType = 'clean') => {
+    const sampleBlob = new Blob([`DEMO_SAMPLE_RECEIPT_${sampleType}`], { type: 'image/png' });
+    const file = new File([sampleBlob], `sample_${sampleType}_receipt.png`, { type: 'image/png' });
     setSingleFile(file);
-    await runSingleParse(file);
+    await runSingleParse(file, sampleType);
   };
 
   const handleBulkSubmit = async (e) => {
@@ -64,12 +65,13 @@ export default function ExpenseWorkspace({ onNavigate }) {
     await runBulkParse(bulkFiles);
   };
 
-  const runBulkParse = async (filesList) => {
+  const runBulkParse = async (filesList, sampleMode = '') => {
     setBulkLoading(true);
     setBulkError(null);
     const fd = new FormData();
     fd.append('employeeId', employeeId.trim() || 'emp_batch_ops');
     fd.append('departmentId', departmentId);
+    if (sampleMode) fd.append('sampleMode', sampleMode);
     filesList.forEach((f) => fd.append('receipts', f));
 
     try {
@@ -87,7 +89,7 @@ export default function ExpenseWorkspace({ onNavigate }) {
       (i) => new File([new Blob([`DEMO_BATCH_RECEIPT_${i}`], { type: 'image/png' })], `demo_batch_${i}.png`, { type: 'image/png' })
     );
     setBulkFiles(files);
-    await runBulkParse(files);
+    await runBulkParse(files, 'mixed');
   };
 
   return (
@@ -196,8 +198,14 @@ export default function ExpenseWorkspace({ onNavigate }) {
                   <IconReceipt size={16} />
                   <span>{singleLoading ? 'Processing…' : 'Parse & Audit Receipt'}</span>
                 </button>
-                <button type="button" className="btn btn-secondary" onClick={handleSampleReceipt} disabled={singleLoading}>
-                  Run Sample Demo Receipt
+                <button type="button" className="btn btn-secondary" onClick={() => handleSampleReceipt('clean')} disabled={singleLoading}>
+                  Demo: Clean ($12.99)
+                </button>
+                <button type="button" className="btn btn-secondary" onClick={() => handleSampleReceipt('problematic')} disabled={singleLoading}>
+                  Demo: Flagged ($85 + Wine)
+                </button>
+                <button type="button" className="btn btn-secondary" onClick={() => handleSampleReceipt('low_confidence')} disabled={singleLoading}>
+                  Demo: Low Confidence
                 </button>
               </div>
             </form>

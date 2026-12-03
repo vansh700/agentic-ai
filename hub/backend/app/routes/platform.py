@@ -6,6 +6,7 @@ from fastapi import APIRouter, Query
 
 from ..config import ENVIRONMENT
 from ..loader import import_expense, import_veridian
+from ..services.expense_service import get_expense_audit_logs
 
 expense_db = import_expense("db")
 expense_config = import_expense("config")
@@ -117,23 +118,50 @@ def platform_audit(
             )
 
     if agent in ("all", "expense"):
-        for r in expense_db.get_all_receipts(limit=limit):
-            ts = r.get("created_at") or r.get("date") or ""
-            entries.append(
-                {
-                    "id": r.get("receipt_id"),
-                    "agent": "expense",
-                    "agentLabel": "Expense Agent",
-                    "timestamp": ts,
-                    "actor": r.get("employee_id") or "Employee",
-                    "summary": f"{r.get('vendor')} — ${float(r.get('amount') or 0.0):.2f} ({r.get('category')})",
-                    "decision": r.get("recommendation") or r.get("status"),
-                    "status": r.get("status"),
-                    "referenceId": r.get("receipt_id"),
-                    "sources": [r.get("category") or "Policy"],
-                    "raw": r,
-                }
-            )
+        audit_rows = get_expense_audit_logs(limit=limit)
+        if audit_rows:
+            for a in audit_rows:
+                p = a.get("payload") or {}
+                vendor = p.get("vendor")
+                amount = p.get("amount")
+                summary = (
+                    f"{a['action']}: {vendor} (${float(amount):.2f})"
+                    if vendor and amount is not None
+                    else f"{a['action']}: {a.get('notes') or a['receipt_id']}"
+                )
+                entries.append(
+                    {
+                        "id": a["audit_id"],
+                        "agent": "expense",
+                        "agentLabel": "Expense Agent",
+                        "timestamp": a["timestamp"],
+                        "actor": a.get("actor") or a.get("employee_id") or "Employee",
+                        "summary": summary,
+                        "decision": a.get("decision"),
+                        "status": a.get("status"),
+                        "referenceId": a["receipt_id"],
+                        "sources": [a.get("extraction_source") or "policy"],
+                        "raw": a,
+                    }
+                )
+        else:
+            for r in expense_db.get_all_receipts(limit=limit):
+                ts = r.get("created_at") or r.get("date") or ""
+                entries.append(
+                    {
+                        "id": r.get("receipt_id"),
+                        "agent": "expense",
+                        "agentLabel": "Expense Agent",
+                        "timestamp": ts,
+                        "actor": r.get("employee_id") or "Employee",
+                        "summary": f"{r.get('vendor')} — ${float(r.get('amount') or 0.0):.2f} ({r.get('category')})",
+                        "decision": r.get("recommendation") or r.get("status"),
+                        "status": r.get("status"),
+                        "referenceId": r.get("receipt_id"),
+                        "sources": [r.get("category") or "Policy"],
+                        "raw": r,
+                    }
+                )
 
     entries.sort(key=lambda x: str(x.get("timestamp") or ""), reverse=True)
     return entries[:limit]

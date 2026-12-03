@@ -82,3 +82,23 @@
 - **Original Regression Check:**
   - Project 1 (`Agentic_AI_Project-main`, `pytest -q`): **23 / 23 PASSED**
   - Project 2 (`Agentic_AI_Second_Project-main`, `validate_data.py` & `test_api_endpoints.py`): **49 / 49 PASSED** and **14 / 14 PASSED**
+
+---
+
+## Phase 3 — Agent Functionality & Upgrades Verification (2026-12-03)
+
+- **Hub Backend Suite (`hub/backend`, `pytest -v`):** **6 / 6 PASSED** (`1.65s`):
+  - `test_platform_health_and_overview` — PASSED
+  - `test_expense_agent_gateway_routes` — PASSED
+  - `test_it_support_agent_gateway_routes` — PASSED
+  - `test_expense_sample_scenarios_and_human_review` — PASSED (clean vs. problematic rejection, human approval override preserving original AI recommendation, audit log & policy endpoints)
+  - `test_expense_file_validation_and_pdf_handling` — PASSED (rejects unsupported `.txt` & corrupt `.pdf` with 400; processes valid `%PDF-1.4` in demo fallback)
+  - `test_it_fallback_grounding_ticket_update_and_persistence` — PASSED (Karan lockout `KB-01`, fresh phishing `SECURITY_ESCALATION`, Guest Wi-Fi `KB-07`, `PATCH /api/it/tickets/{id}`, and reload persistence from `veridian_runtime.db`)
+- **Hub Frontend (`hub/frontend`):**
+  - `npm run lint` (`oxlint`): **0 warnings, 0 errors** (17 files)
+  - `npm run build` (`vite build`): **PASS** (`30 modules`, `271ms`)
+- **Original Suites After Phase 3 Edits:**
+  - Project 1 (`Agentic_AI_Project-main`, `pytest -q`): **23 / 23 PASSED**
+  - Project 2 `validate_data.py`: **49 / 49 PASSED**
+  - Project 2 `test_api_endpoints.py`: **14 / 14 PASSED**
+  - Project 2 `test_all_15_requests.py`: **32 / 32 PASSED** (0 failures; fixed all 3 Phase 0 fallback failures)

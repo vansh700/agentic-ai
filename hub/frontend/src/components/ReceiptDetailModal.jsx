@@ -1,7 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { expenseApi } from '../api/client';
 import { IconClose } from './Icons';
 
-export default function ReceiptDetailModal({ receipt, onClose }) {
+export default function ReceiptDetailModal({ receipt, onClose, onReviewed }) {
+  const [reviewer, setReviewer] = useState('Finance Manager');
+  const [notes, setNotes] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [reviewError, setReviewError] = useState(null);
+
   if (!receipt) return null;
 
   const parsed = receipt.parsed_response || receipt;
@@ -9,10 +15,28 @@ export default function ReceiptDetailModal({ receipt, onClose }) {
   const cat = parsed.categorization || {};
   const comp = parsed.compliance || {};
   const app = parsed.approval || {};
+  const humanReview = parsed.human_review || null;
 
   const receiptId = receipt.receipt_id || parsed.receiptId || '—';
   const employeeId = receipt.employee_id || '—';
   const departmentId = receipt.department_id || '—';
+
+  const submitReview = async (action) => {
+    setSubmitting(true);
+    setReviewError(null);
+    try {
+      const updated = await expenseApi.reviewReceipt(receiptId, {
+        action,
+        reviewer: reviewer.trim() || 'Finance Manager',
+        notes: notes.trim() || undefined,
+      });
+      if (onReviewed) onReviewed(updated);
+    } catch (err) {
+      setReviewError(err.message || 'Failed to save review decision.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -24,6 +48,7 @@ export default function ReceiptDetailModal({ receipt, onClose }) {
               <span className={`badge ${statusBadgeClass(comp.status || receipt.status)}`}>
                 {comp.status || receipt.status || 'UNKNOWN'}
               </span>
+              {parsed.isMock && <span className="badge badge-amber">Demo Fallback</span>}
             </div>
             <h3 className="modal-title">{ext.vendor || receipt.vendor || 'Receipt Inspection'}</h3>
           </div>
@@ -69,6 +94,19 @@ export default function ReceiptDetailModal({ receipt, onClose }) {
             </div>
           </div>
 
+          {humanReview && (
+            <div className="modal-section">
+              <div className="modal-section-label">Recorded Human Review</div>
+              <div className="banner banner-info">
+                <div>
+                  <strong>{humanReview.action}</strong> by {humanReview.reviewer}
+                  {humanReview.notes ? ` — "${humanReview.notes}"` : ''}
+                  <div className="text-xs text-muted">{humanReview.reviewedAt}</div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {Array.isArray(comp.policyChecks) && comp.policyChecks.length > 0 && (
             <div className="modal-section">
               <div className="modal-section-label">Automated Policy Checks</div>
@@ -111,6 +149,41 @@ export default function ReceiptDetailModal({ receipt, onClose }) {
               </div>
             </div>
           )}
+
+          {/* Human Review Controls */}
+          <div className="modal-section">
+            <div className="modal-section-label">Human Reviewer Decision</div>
+            <div className="form-stack">
+              <div className="grid-2">
+                <input
+                  type="text"
+                  className="input-control"
+                  value={reviewer}
+                  onChange={(e) => setReviewer(e.target.value)}
+                  placeholder="Reviewer Role / Name"
+                />
+                <input
+                  type="text"
+                  className="input-control"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Review justification or resubmission note…"
+                />
+              </div>
+              {reviewError && <div className="banner banner-error">{reviewError}</div>}
+              <div className="card-actions">
+                <button type="button" className="btn btn-sm btn-primary" disabled={submitting} onClick={() => submitReview('APPROVE')}>
+                  Approve Receipt
+                </button>
+                <button type="button" className="btn btn-sm btn-secondary" disabled={submitting} onClick={() => submitReview('REQUEST_RESUBMISSION')}>
+                  Request Resubmission
+                </button>
+                <button type="button" className="btn btn-sm btn-secondary text-crimson" disabled={submitting} onClick={() => submitReview('REJECT')}>
+                  Confirm Rejection
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="modal-footer">

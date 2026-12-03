@@ -6,6 +6,8 @@ The agent reads from here; it never writes directly to source files.
 
 from __future__ import annotations
 import json
+import os
+import sqlite3
 import uuid
 import logging
 from datetime import datetime, timezone
@@ -47,16 +49,104 @@ class DataStore:
     # ─── Load ──────────────────────────────────────────────────────────────────
 
     def load(self):
-        """Load all source data from JSON files. Called once at startup."""
+        """Load all source data from JSON files and any persisted runtime records."""
         self._knowledge_base = self._load_json(KB_PATH, KnowledgeBaseEntry, "knowledge_base")
         self._employee_requests = self._load_json(REQUESTS_PATH, EmployeeRequest, "employee_requests")
         self._tickets = self._load_json(TICKETS_PATH, Ticket, "tickets")
-        self._ticket_counter = len(self._tickets)
+        self._audit_log = []
+        self._load_runtime_db()
+        self._ticket_counter = max(len(self._tickets), self._max_ticket_number())
         logger.info(
             f"DataStore loaded — KB: {len(self._knowledge_base)} | "
             f"Requests: {len(self._employee_requests)} | "
-            f"Tickets: {len(self._tickets)}"
+            f"Tickets: {len(self._tickets)} | Audit: {len(self._audit_log)}"
         )
+
+    def _runtime_db_path(self) -> Optional[str]:
+        val = os.environ.get("VERIDIAN_RUNTIME_DB_PATH", "").strip()
+        return val or None
+
+    def _max_ticket_number(self) -> int:
+        max_num = 0
+        for t in self._tickets:
+            if t.ticket_id.startswith("TKT-"):
+                try:
+                    max_num = max(max_num, int(t.ticket_id.split("-")[1]))
+                except (IndexError, ValueError):
+                    pass
+        return max_num
+
+    def _init_runtime_db(self, db_path: str) -> None:
+        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(db_path) as conn:
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS runtime_tickets (
+                    ticket_id TEXT PRIMARY KEY,
+                    payload_json TEXT NOT NULL
+                );
+            """)
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS it_audit_logs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    audit_id TEXT UNIQUE NOT NULL,
+                    payload_json TEXT NOT NULL
+                );
+            """)
+            conn.commit()
+
+    def _load_runtime_db(self) -> None:
+        db_path = self._runtime_db_path()
+        if not db_path:
+            return
+        try:
+            self._init_runtime_db(db_path)
+            with sqlite3.connect(db_path) as conn:
+                cur = conn.cursor()
+                cur.execute("SELECT ticket_id, payload_json FROM runtime_tickets")
+                existing_idx = {t.ticket_id: i for i, t in enumerate(self._tickets)}
+                for tid, raw in cur.fetchall():
+                    t_obj = Ticket(**json.loads(raw))
+                    if tid in existing_idx:
+                        self._tickets[existing_idx[tid]] = t_obj
+                    else:
+                        self._tickets.append(t_obj)
+                        existing_idx[tid] = len(self._tickets) - 1
+
+                cur.execute("SELECT payload_json FROM it_audit_logs ORDER BY id ASC")
+                for (raw,) in cur.fetchall():
+                    self._audit_log.append(AuditEntry(**json.loads(raw)))
+        except Exception as exc:
+            logger.error(f"Failed to load runtime DB {db_path}: {exc}")
+
+    def _persist_ticket(self, ticket: Ticket) -> None:
+        db_path = self._runtime_db_path()
+        if not db_path:
+            return
+        try:
+            self._init_runtime_db(db_path)
+            with sqlite3.connect(db_path) as conn:
+                conn.execute(
+                    "INSERT OR REPLACE INTO runtime_tickets (ticket_id, payload_json) VALUES (?, ?)",
+                    (ticket.ticket_id, ticket.model_dump_json()),
+                )
+                conn.commit()
+        except Exception as exc:
+            logger.error(f"Failed to persist ticket {ticket.ticket_id}: {exc}")
+
+    def _persist_audit(self, entry: AuditEntry) -> None:
+        db_path = self._runtime_db_path()
+        if not db_path:
+            return
+        try:
+            self._init_runtime_db(db_path)
+            with sqlite3.connect(db_path) as conn:
+                conn.execute(
+                    "INSERT OR REPLACE INTO it_audit_logs (audit_id, payload_json) VALUES (?, ?)",
+                    (entry.audit_id, entry.model_dump_json()),
+                )
+                conn.commit()
+        except Exception as exc:
+            logger.error(f"Failed to persist audit entry {entry.audit_id}: {exc}")
 
     def _load_json(self, path: Path, model, label: str) -> list:
         try:
@@ -174,8 +264,29 @@ class DataStore:
             notes=None,
         )
         self._tickets.append(new_ticket)
+        self._persist_ticket(new_ticket)
         logger.info(f"Created ticket {ticket_id} for employee '{payload.employee}'")
         return new_ticket
+
+    def update_ticket_status(
+        self, ticket_id: str, status: str, notes: Optional[str] = None
+    ) -> Optional[Ticket]:
+        """Update a prototype ticket's status/notes and persist if runtime DB is enabled."""
+        ticket = self.get_ticket_by_id(ticket_id)
+        if not ticket:
+            return None
+        ticket.status = status
+        is_closed = status.strip().lower() in ("resolved", "closed", "rejected")
+        ticket.active = not is_closed
+        if is_closed and not ticket.resolved_at:
+            ticket.resolved_at = datetime.now(timezone.utc).isoformat()
+        elif not is_closed:
+            ticket.resolved_at = None
+        if notes is not None:
+            ticket.notes = notes
+        self._persist_ticket(ticket)
+        logger.info(f"Updated ticket {ticket.ticket_id} -> status='{status}' (active={ticket.active})")
+        return ticket
 
     # ─── Audit Log ─────────────────────────────────────────────────────────────
 
@@ -187,6 +298,7 @@ class DataStore:
 
     def add_audit_entry(self, entry: AuditEntry):
         self._audit_log.append(entry)
+        self._persist_audit(entry)
         logger.info(f"Audit {entry.audit_id} — {entry.decision} for session {entry.session_id}")
 
     def create_audit_entry(

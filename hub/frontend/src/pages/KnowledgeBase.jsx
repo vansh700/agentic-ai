@@ -1,19 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { itApi } from '../api/client';
+import { expenseApi, itApi } from '../api/client';
 import { IconBook, IconRefresh, IconSearch, IconShieldAlert } from '../components/Icons';
-
-const EXPENSE_DEMO_RULES = [
-  { label: 'Daily Meal Limit', value: '$50.00 (Meals & Entertainment)' },
-  { label: 'Daily General Limit', value: '$150.00 (Non-meal categories)' },
-  { label: 'CFO Escalation Threshold', value: '> $1,000.00 requires CFO review' },
-  { label: 'Low-Confidence Threshold', value: '< 80% triggers manual verification' },
-  { label: 'Itemization Math Tolerance', value: '± $0.05 between item sum & receipt total' },
-  { label: '24-Hour Duplicate Guard', value: 'Same employee + vendor + amount within 24h' },
-  { label: 'Prohibited Items', value: 'Alcohol (beer, wine, liquor, etc.) & luxury/spa items → REJECT' },
-];
 
 export default function KnowledgeBase({ onOpenKB }) {
   const [entries, setEntries] = useState([]);
+  const [expensePolicies, setExpensePolicies] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -23,8 +14,12 @@ export default function KnowledgeBase({ onOpenKB }) {
     setLoading(true);
     setError(null);
     try {
-      const data = await itApi.getKnowledgeBase();
-      setEntries(Array.isArray(data) ? data : []);
+      const [kbData, expPol] = await Promise.all([
+        itApi.getKnowledgeBase(),
+        expenseApi.getPolicies(),
+      ]);
+      setEntries(Array.isArray(kbData) ? kbData : []);
+      setExpensePolicies(expPol || null);
     } catch (err) {
       setError(err.message || 'Failed to load Knowledge Base.');
     } finally {
@@ -139,16 +134,40 @@ export default function KnowledgeBase({ onOpenKB }) {
       <section className="card">
         <div className="card-header-row">
           <h2 className="card-title">Agent 1: Expense Compliance Rules</h2>
-          <span className="badge badge-amber">Demo Policy Thresholds</span>
+          <span className="badge badge-amber">
+            {expensePolicies?.isDemoPolicy ? 'Demo Policy Thresholds (Live Config)' : 'Demo Policy Thresholds'}
+          </span>
         </div>
-        <div className="grid-2">
-          {EXPENSE_DEMO_RULES.map((rule) => (
-            <div key={rule.label} className="info-tile">
-              <span className="tile-label">{rule.label}</span>
-              <span className="tile-value text-sm">{rule.value}</span>
+        {expensePolicies ? (
+          <div className="grid-2">
+            <div className="info-tile">
+              <span className="tile-label">Daily Meal Limit</span>
+              <span className="tile-value text-sm">${Number(expensePolicies.dailyMealLimit).toFixed(2)}</span>
             </div>
-          ))}
-        </div>
+            <div className="info-tile">
+              <span className="tile-label">Daily General Limit</span>
+              <span className="tile-value text-sm">${Number(expensePolicies.dailyGeneralLimit).toFixed(2)}</span>
+            </div>
+            <div className="info-tile">
+              <span className="tile-label">CFO Approval Threshold</span>
+              <span className="tile-value text-sm">&gt; ${Number(expensePolicies.cfoApprovalThreshold).toFixed(2)}</span>
+            </div>
+            <div className="info-tile">
+              <span className="tile-label">Quality &amp; Duplicate Guards</span>
+              <span className="tile-value text-sm">
+                &lt;{Math.round(expensePolicies.lowConfidenceThreshold * 100)}% confidence • ±${expensePolicies.itemMathTolerance} math • {expensePolicies.duplicateWindowHours}h duplicate window
+              </span>
+            </div>
+            <div className="info-tile" style={{ gridColumn: '1 / -1' }}>
+              <span className="tile-label">Prohibited Item Categories</span>
+              <span className="tile-value text-sm">
+                Alcohol ({expensePolicies.prohibitedItems?.alcohol?.slice(0, 6).join(', ')}, …) &amp; Luxury ({expensePolicies.prohibitedItems?.luxury?.join(', ')})
+              </span>
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-muted">Loading policy configuration…</p>
+        )}
       </section>
     </div>
   );

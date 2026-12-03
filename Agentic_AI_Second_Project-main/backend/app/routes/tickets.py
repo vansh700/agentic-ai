@@ -4,7 +4,7 @@
 
 from typing import Optional
 from fastapi import APIRouter, HTTPException, Query
-from ..models.schemas import Ticket, TicketCreate
+from ..models.schemas import Ticket, TicketCreate, TicketUpdate
 from ..data_store import store
 
 router = APIRouter()
@@ -76,3 +76,12 @@ def create_ticket(payload: TicketCreate):
 
     ticket = store.create_ticket(payload)
     return ticket
+
+
+@router.patch("/tickets/{ticket_id}", response_model=Ticket, tags=["Tickets"])
+def update_ticket(ticket_id: str, payload: TicketUpdate):
+    """Update a prototype ticket's status or operational notes."""
+    updated = store.update_ticket_status(ticket_id.upper(), payload.status, payload.notes)
+    if not updated:
+        raise HTTPException(status_code=404, detail=f"Ticket '{ticket_id}' not found.")
+    return updated

@@ -75,8 +75,10 @@ export default function AnalyticsReports() {
           <span className="tile-value text-emerald">${loading ? '…' : Number(summary.todayExpenses ?? 0).toFixed(2)}</span>
         </div>
         <div className="info-tile">
-          <span className="tile-label">Approval Rate</span>
-          <span className="tile-value">{loading ? '…' : (summary.approvalRate || '100.0%')}</span>
+          <span className="tile-label">Avg Processing Time</span>
+          <span className="tile-value text-emerald">
+            {loading ? '…' : (summary.averageApprovalTime || 'N/A')}
+          </span>
         </div>
         <div className="info-tile">
           <span className="tile-label">Anomaly Rate</span>

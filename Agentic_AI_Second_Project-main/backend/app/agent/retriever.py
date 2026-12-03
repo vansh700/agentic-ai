@@ -161,18 +161,19 @@ def retrieve(
     # ── 3. Ticket retrieval ───────────────────────────────────────────────────
     tickets: list[Ticket] = []
 
-    # Search by employee
+    # Search by explicit TKT-XXX mention in message
+    explicit_tkt_ids = re.findall(r"\bTKT-\d+\b", message, re.IGNORECASE)
+    for t_id in explicit_tkt_ids:
+        found = store.get_ticket_by_id(t_id.upper())
+        if found and found not in tickets:
+            tickets.append(found)
+
+    # Search by requesting employee only (never leak another employee's ticket)
     if lookup_email or lookup_name:
         key = lookup_email or lookup_name
-        tickets = store.get_tickets_by_employee(key)  # type: ignore[arg-type]
-
-    # Also search tickets matching the relevant KB categories
-    if not tickets and result.kb_entries:
-        for ticket in store.get_all_tickets():
-            for kb in result.kb_entries:
-                if kb.id in ticket.linked_policy:
-                    tickets.append(ticket)
-                    break
+        for t in store.get_tickets_by_employee(key):  # type: ignore[arg-type]
+            if t not in tickets:
+                tickets.append(t)
 
     # Prioritise active tickets
     active = [t for t in tickets if t.active]
