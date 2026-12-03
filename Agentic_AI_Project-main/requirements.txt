@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+pytest
+httpx
+python-multipart
+pillow
+pytesseract
+aiofiles
+openai>=1.0.0
+python-dotenv
+anthropic
+google-generativeai

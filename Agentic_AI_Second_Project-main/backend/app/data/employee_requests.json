@@ -1,0 +1,167 @@
+[
+  {
+    "request_id": "REQ-01",
+    "employee_name": "Aditi Sharma",
+    "employee_email": "aditi.sharma@veridian-corp.example",
+    "date_opened": "2026-09-10",
+    "original_request": "My laptop is completely dead. It won't turn on at all. I have tried charging it overnight and pressing the power button but nothing happens. I need it urgently for a client presentation tomorrow.",
+    "current_status": "Open",
+    "initial_action": "Ticket raised. IT investigating hardware failure claim. Replacement eligibility under review.",
+    "category": "Laptop Replacement",
+    "linked_policy": ["KB-03", "ASSET-01"]
+  },
+  {
+    "request_id": "REQ-02",
+    "employee_name": "Rohan Patel",
+    "employee_email": "rohan.patel@veridian-corp.example",
+    "date_opened": "2026-09-12",
+    "original_request": "I have a client visiting the office today and they need internet access for a meeting. Can you set up Wi-Fi access for them?",
+    "current_status": "Resolved",
+    "initial_action": "Employee directed to front-desk kiosk to generate 24-hour guest Wi-Fi credentials. No IT ticket required.",
+    "category": "Guest Wi-Fi Access",
+    "linked_policy": ["KB-07"]
+  },
+  {
+    "request_id": "REQ-03",
+    "employee_name": "Karan Mehta",
+    "employee_email": "karan.mehta@veridian-corp.example",
+    "date_opened": "2026-09-13",
+    "original_request": "I have been locked out of my account after entering my password incorrectly six times. I cannot access any of my work systems. Please help.",
+    "current_status": "In Progress",
+    "initial_action": "Account unlock queued for IT manual unlock. No manager approval required. Employee notified to wait for confirmation.",
+    "category": "Password Reset",
+    "linked_policy": ["KB-01"]
+  },
+  {
+    "request_id": "REQ-04",
+    "employee_name": "Priya Nair",
+    "employee_email": "priya.nair@veridian-corp.example",
+    "date_opened": "2026-09-14",
+    "original_request": "I need to install Figma Pro for my design work. I have checked the software catalog and it does not appear to be on the approved list. Can I install it?",
+    "current_status": "Pending Security Review",
+    "initial_action": "IT Security review initiated for Figma Pro. Employee advised not to install until review is complete. Expected 3-5 business days.",
+    "category": "Software Installation",
+    "linked_policy": ["KB-04"]
+  },
+  {
+    "request_id": "REQ-05",
+    "employee_name": "Sanjay Oberoi",
+    "employee_email": "sanjay.oberoi@veridian-corp.example",
+    "date_opened": "2026-09-15",
+    "original_request": "My VPN stopped working this morning. It says my credentials have expired. I work remotely full-time and cannot access any company resources without VPN.",
+    "current_status": "Resolved",
+    "initial_action": "Employee is a full-time employee. VPN credentials expired (90-day cycle). Employee guided to renew credentials through the VPN client self-renewal process.",
+    "category": "VPN Access",
+    "linked_policy": ["KB-02"]
+  },
+  {
+    "request_id": "REQ-06",
+    "employee_name": "Meera Iyer",
+    "employee_email": "meera.iyer@veridian-corp.example",
+    "date_opened": "2026-09-15",
+    "original_request": "The printer on Floor 3 is not printing any of my documents. I can see my jobs in the queue but nothing is coming out. Other people seem to be having the same issue.",
+    "current_status": "Open",
+    "initial_action": "Employee instructed to check printer queue and restart print spooler. Awaiting outcome. Printer asset tag requested if problem persists.",
+    "category": "Printer Troubleshooting",
+    "linked_policy": ["KB-05"]
+  },
+  {
+    "request_id": "REQ-07",
+    "employee_name": "Deepak Rao",
+    "employee_email": "deepak.rao@veridian-corp.example",
+    "date_opened": "2026-09-16",
+    "original_request": "I have been working from home 4 days a week for the past 3 months. I do not have a proper monitor at home and it is causing neck and eye strain. I would like to request a home office monitor.",
+    "current_status": "Pending Approval",
+    "initial_action": "Employee meets the >3 days/week remote work eligibility criterion. Manager sign-off and Finance processing required before IT can action shipping request.",
+    "category": "Work-From-Home Equipment",
+    "linked_policy": ["KB-10"]
+  },
+  {
+    "request_id": "REQ-08",
+    "employee_name": "Anjali Singh",
+    "employee_email": "anjali.singh@veridian-corp.example",
+    "date_opened": "2026-09-17",
+    "original_request": "I received a suspicious email this morning that looks like it is from our CEO asking me to urgently transfer funds to an external account. The email address looks strange. I have not clicked anything. What should I do?",
+    "current_status": "Escalated to Security",
+    "initial_action": "Classified as suspected phishing. Immediately escalated to security@veridian-corp.example. Employee instructed NOT to click any links, NOT to forward the email, and to await Security team guidance.",
+    "category": "Security Incident Reporting",
+    "linked_policy": ["KB-09"]
+  },
+  {
+    "request_id": "REQ-09",
+    "employee_name": "Rahul Verma",
+    "employee_email": "rahul.verma@veridian-corp.example",
+    "date_opened": "2026-09-17",
+    "original_request": "My email inbox is full and I cannot receive new messages. It says I have reached my storage limit. I need more space as I receive a lot of large attachments for my work.",
+    "current_status": "Open",
+    "initial_action": "Employee advised to archive old emails to reduce current usage. Quota increase above 25GB requires manager approval. Maximum 50GB. Manager approval process initiated.",
+    "category": "Email Mailbox Quota",
+    "linked_policy": ["KB-06"]
+  },
+  {
+    "request_id": "REQ-10",
+    "employee_name": "Kavya Reddy",
+    "employee_email": "kavya.reddy@veridian-corp.example",
+    "date_opened": "2026-09-18",
+    "original_request": "I need admin access to the finance reporting server to run month-end reports. My manager says I need this urgently. Can IT grant me this access?",
+    "current_status": "Escalated",
+    "initial_action": "Admin access to finance reporting server is outside standard IT support scope. Request requires review by IT Security and Finance. Escalated for human review. IT cannot unilaterally grant server admin access.",
+    "category": "Unknown",
+    "linked_policy": []
+  },
+  {
+    "request_id": "REQ-11",
+    "employee_name": "Arjun Contractor",
+    "employee_email": "arjun.contractor@veridian-corp.example",
+    "date_opened": "2026-09-18",
+    "original_request": "I am a contractor working with the product team. I need VPN access to connect to the development environment. My project starts next week.",
+    "current_status": "Pending Manager Approval",
+    "initial_action": "Employee is a contractor. VPN access requires manager approval and access request form submission before IT can provision access. Employee notified to obtain manager approval.",
+    "category": "VPN Access",
+    "linked_policy": ["KB-02"]
+  },
+  {
+    "request_id": "REQ-12",
+    "employee_name": "Pooja Sharma",
+    "employee_email": "pooja.sharma@veridian-corp.example",
+    "date_opened": "2026-09-19",
+    "original_request": "I cannot log in to the expense system. It keeps saying my credentials are invalid. I have an existing account and have used it before. I need to submit my expenses for last month.",
+    "current_status": "Open",
+    "initial_action": "Employee has an existing expense account. Issue is a login/technical problem. IT can assist with login issues for existing accounts. Finance does not need to be involved for existing account login issues.",
+    "category": "Expense Software Access",
+    "linked_policy": ["KB-08"]
+  },
+  {
+    "request_id": "REQ-13",
+    "employee_name": "Nikhil Gupta",
+    "employee_email": "nikhil.gupta@veridian-corp.example",
+    "date_opened": "2026-09-19",
+    "original_request": "My laptop screen has been flickering for the past two weeks. It is getting worse and sometimes the screen goes completely black for a few seconds. My laptop is about 2 years old.",
+    "current_status": "Open",
+    "initial_action": "Potential hardware failure reported. Laptop is 2 years old — not yet at 3-year standard replacement eligibility. Early replacement requires verified hardware failure. IT investigating to determine if hardware failure qualifies for early replacement.",
+    "category": "Laptop Replacement",
+    "linked_policy": ["KB-03", "ASSET-01"]
+  },
+  {
+    "request_id": "REQ-14",
+    "employee_name": "Sneha Joshi",
+    "employee_email": "sneha.joshi@veridian-corp.example",
+    "date_opened": "2026-09-20",
+    "original_request": "I want to install a browser extension called Grammarly on Chrome for my writing work. Is this on the approved software list? If not, what is the process?",
+    "current_status": "Pending Security Review",
+    "initial_action": "Grammarly browser extension not confirmed on approved catalog. Treated as non-catalog software. IT Security review initiated. Employee advised to wait 3-5 business days before installing.",
+    "category": "Software Installation",
+    "linked_policy": ["KB-04"]
+  },
+  {
+    "request_id": "REQ-15",
+    "employee_name": "Vikram Singh",
+    "employee_email": "vikram.singh@veridian-corp.example",
+    "date_opened": "2026-09-20",
+    "original_request": "Hi, I am having some issues with my IT setup. Things are not working as they should. Can someone help?",
+    "current_status": "Open",
+    "initial_action": "Request is vague and insufficient to determine intent or applicable policy. Follow-up question required to identify the specific IT issue before proceeding.",
+    "category": "Unknown",
+    "linked_policy": []
+  }
+]

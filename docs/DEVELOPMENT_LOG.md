@@ -1,0 +1,40 @@
+# Development Log — Enterprise AI Operations Hub
+
+## Overall Progress Checklist
+- [x] **Phase 0**: Discovery and Baseline
+- [ ] **Phase 1**: Architecture and Integration Plan
+- [ ] **Phase 2**: Unified Application Shell
+- [ ] **Phase 3**: Agent Functionality and Upgrades
+- [ ] **Phase 4**: Testing and Hardening
+- [ ] **Phase 5**: Live Demo and Documentation
+
+---
+
+## Phase 0 — Discovery and Baseline (2026-12-03)
+
+### What Was Done
+1. Read `readme.md` and extracted both source archives (`Agentic_AI_Project-main.zip` and `Agentic_AI_Second_Project-main.zip`) into the workspace while preserving the original `.zip` backups.
+2. Read project rules, PRDs, architecture docs, assumptions, configuration files, backend modules, frontend components, and test suites for both projects.
+3. Created isolated virtual environments (`.venv`) and installed Python/Node dependencies for baseline verification without altering application source code.
+4. Executed all existing test suites and startup probes for both applications and recorded actual results.
+5. Identified baseline bugs, UI-backend mismatches, missing features, and cross-project integration risks.
+
+### Files Created / Modified
+- **Extracted (read-only baseline):** `Agentic_AI_Project-main/` and `Agentic_AI_Second_Project-main/` (plus local `.venv/`, `node_modules/`, and pytest-created `Agentic_AI_Project-main/expenses.db`).
+- **Created:**
+  - `docs/INTEGRATION_ASSESSMENT.md` — full file inventory, endpoint/dependency map, risk assessment, proposed architecture, 5-day plan, and open questions.
+  - `docs/TEST_RESULTS.md` — recorded exact baseline test outputs for both projects.
+  - `docs/DEVELOPMENT_LOG.md` — living development log and progress checklist.
+- **Application code modified:** None (Phase 0 rule strictly observed).
+
+### Commands Executed
+- `Expand` via `.NET ZipFile::ExtractToDirectory` for both `.zip` archives.
+- `Agentic_AI_Project-main`: `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`, `pytest -v`, `benchmark.py` (`run_benchmark()`), `uvicorn` probe on `:8011`.
+- `Agentic_AI_Second_Project-main`: `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`, `npm install`, `npm run lint`, `npm run build`, `validate_data.py`, `test_api_endpoints.py`, `test_all_15_requests.py`, `uvicorn` probe on `:8012`.
+
+### Bugs Discovered (Baseline)
+- **Project 1:** Silent mock fallback without distinguishing mock vs. real AI OCR; mock ID collision (`rcpt_demo_001`); no PDF decoding despite UI/PRD claims; hardcoded `"2 min"` approval time and `"98.0%"` UI accuracy; no human review approve/reject endpoint; duplicate `@app.get("/")`; missing CORS middleware.
+- **Project 2:** Deterministic fallback mode fails 3/32 checks in `test_all_15_requests.py` (cross-employee ticket hijacking in `retriever.py` + `_generate_policy_grounded_fallback()`, `KB-02` shadowing `KB-07`, `"access"` matching `KB-07` for admin access); `SystemHealth.jsx` reads wrong key `knowledge_base_entries`; `TicketDesk.jsx` uses uppercase status strings vs. Title Case JSON; UI displays `"APEX OPERATIONS AI"` instead of Veridian / Operations Hub; port mismatch (`8001` vs. `8000`).
+
+### Remaining Tasks & Next Step
+- Obtain user confirmation on open questions (API keys, PDF support scope, Agent 1–2 handoff preference, Git setup, unified port) and approval to begin **Phase 1**.

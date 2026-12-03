@@ -1,0 +1,65 @@
+# Test Results — Baseline (Phase 0)
+
+**Date:** 2026-12-03  
+**Environment:** Windows, Python `3.10.11`, Node `v24.16.0`, npm `10.5.2`, no `.env` / API keys configured.
+
+---
+
+## 1. Project 1 — Smart Expense Receipt Parser (`Agentic_AI_Project-main`)
+
+### 1.1 Automated Pytest Suite
+- **Command:** `.\.venv\Scripts\python.exe -m pytest -v`
+- **Result:** **23 PASSED, 0 FAILED** in `6.88s`
+- **Breakdown:**
+  - `tests/test_audit_engine.py`: 5/5 passed
+  - `tests/test_benchmark.py`: 1/1 passed
+  - `tests/test_bulk_and_analytics.py`: 4/4 passed
+  - `tests/test_db.py`: 4/4 passed
+  - `tests/test_parse.py`: 3/3 passed (executed against `_mock_extract()` fallback; created `expenses.db` in project root)
+  - `tests/test_validation_categorization.py`: 6/6 passed
+
+### 1.2 Benchmark Suite (`benchmark.py`)
+- **Command:** `.\.venv\Scripts\python.exe -c "import json; from benchmark import run_benchmark, print_benchmark_table; r=run_benchmark(); print_benchmark_table(r); print(json.dumps(r))"`
+- **Dataset:** 100 synthetic receipts (70 clean, 30 anomalous/violations)
+- **Results:**
+  - Average Latency: `0.0001 s` (Target `< 2.00 s`) — **PASS**
+  - p95 Latency: `0.0001 s` (Target `< 2.00 s`) — **PASS**
+  - Categorization Accuracy: `98.0%` (Target `>= 95.0%`) — **PASS**
+  - False Positive Rate: `0.0%` (Target `< 5.0%`) — **PASS**
+  - Policy Violation Catch: `100.0%` (Target `100.0%`) — **PASS**
+  - Anomaly Detection Rate: `100.0%` (Target `100.0%`) — **PASS**
+
+### 1.3 Live Server Startup Probe
+- **Command:** `uvicorn app.main:app --host 127.0.0.1 --port 8011`
+- `GET /` → `200 OK` (`text/html; charset=utf-8`)
+- `GET /api/analytics/dashboard` → `200 OK`
+
+---
+
+## 2. Project 2 — Veridian IT Support Agent (`Agentic_AI_Second_Project-main`)
+
+### 2.1 Data Integrity Validation (`tests/validate_data.py`)
+- **Command:** `.\backend\.venv\Scripts\python.exe tests\validate_data.py`
+- **Result:** **49 PASSED, 0 FAILED, 0 WARNINGS**
+- Verified 11 KB policies (`KB-01`–`KB-10`, `ASSET-01`), 15 employee requests (`REQ-01`–`REQ-15`), 8 tickets (`TKT-001`–`TKT-008`: 6 active, 2 closed), cross-references, `.gitignore`, and `.env.example`.
+
+### 2.2 REST API Endpoints (`tests/test_api_endpoints.py`)
+- **Command:** `.\backend\.venv\Scripts\python.exe tests\test_api_endpoints.py`
+- **Result:** **14 PASSED, 0 FAILED**
+- Verified `/`, `/api/health`, `/api/knowledge-base`, `/api/knowledge-base/KB-01`, `/api/knowledge-base/ASSET-01`, 404 handling, `/api/requests`, `/api/requests/REQ-01`, status filtering, `/api/tickets`, `/api/tickets/TKT-001`, `POST /api/tickets` (created `TKT-009` in memory), `/api/audit`, and `POST /api/chat` empty-message 422 validation.
+
+### 2.3 All 15 Employee Request Scenarios (`tests/test_all_15_requests.py`)
+- **Command:** `.\backend\.venv\Scripts\python.exe tests\test_all_15_requests.py`
+- **Result:** **29 PASSED, 3 FAILED** (executed without `LLM_API_KEY`, so every request fell back to `_generate_policy_grounded_fallback()`):
+  - **Failure 1 (`REQ-02`, Guest Wi-Fi):** Retrieval returned `['KB-07', 'KB-08', 'KB-02']`, but fallback checked `KB-02` before `KB-07` and returned VPN renewal instructions instead of Guest Wi-Fi kiosk instructions.
+  - **Failure 2 (`REQ-15`, Vague Request):** Retrieval matched `KB-10` and returned Deepak Rao's active ticket `TKT-005`, causing fallback step 1 to return `RESOLVE_DIRECTLY` instead of `REQUEST_MORE_INFORMATION`.
+  - **Failure 3 (Fresh Phishing Scenario):** Retrieval matched `KB-09` and returned Anjali Singh's active ticket `TKT-006`, causing fallback step 1 to return `RESOLVE_DIRECTLY` instead of `SECURITY_ESCALATION`.
+  - **Additional Qualitative Issues Observed in Fallback Output:** `REQ-06` (Meera Iyer) returned Aditi Sharma's `TKT-002`; `REQ-10` (Kavya Reddy admin access) returned `KB-07` Guest Wi-Fi; `REQ-12` (Pooja Sharma) returned `TKT-009` (created by `REQ-03` Karan Mehta).
+
+### 2.4 Frontend Lint & Build (`frontend/`)
+- **Command:** `npm run lint` (`oxlint`) → **0 errors, 4 warnings** (`react(set-state-in-effect)` in `KnowledgeExplorer.jsx`, `TicketDesk.jsx`, `SystemHealth.jsx`, `AuditViewer.jsx`).
+- **Command:** `npm run build` (`vite build`) → **PASS** (`27 modules transformed`, built in `614ms`).
+
+### 2.5 Live Server Startup Probe
+- **Command:** `uvicorn app.main:app --host 127.0.0.1 --port 8012`
+- `GET /api/health` → `200 OK` (`{"status":"ok","version":"0.1.0","environment":"development","data_loaded":{"knowledge_base":11,"employee_requests":15,"tickets":8,"audit_entries":0},...}`).

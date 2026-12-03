@@ -1,0 +1,37 @@
+# Environments & Secrets (NEVER commit)
+.env
+*.env.local
+*.env.production
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+.npm/
+
+# Local Databases & Runtime Data
+*.db
+*.sqlite
+*.sqlite3
+*.log
+benchmark_results.json
+Agentic_AI_Second_Project-main/backend/app/data/audit_logs.json
+Agentic_AI_Second_Project-main/backend/app/data/runtime_tickets.json
+
+# Original archive backups (kept on disk)
+*.zip
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

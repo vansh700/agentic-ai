@@ -1,0 +1,349 @@
+[
+  {
+    "id": "KB-01",
+    "category": "Password Reset",
+    "title": "Password Reset",
+    "policy": "Employees can reset their own password through the self-service portal at any time. If an employee is locked out after 5 or more failed login attempts, they must contact IT directly. IT will manually unlock the account. No manager approval is required for account unlocking.",
+    "rules": [
+      "Employees may use the self-service portal to reset their password independently.",
+      "After more than 5 failed login attempts, the account is locked automatically.",
+      "A locked account requires IT to manually unlock it.",
+      "No approval is required for IT to unlock a locked account.",
+      "IT must not instruct an employee to reset their own password if they are already locked out."
+    ],
+    "escalation": null,
+    "routing": "IT Support",
+    "self_service": true,
+    "source": "Assignment 2 Data Pack",
+    "keywords": [
+      "password",
+      "reset",
+      "locked",
+      "lockout",
+      "account",
+      "failed attempts",
+      "credentials",
+      "login",
+      "unlock",
+      "self-service portal"
+    ]
+  },
+  {
+    "id": "KB-02",
+    "category": "VPN Access",
+    "title": "VPN Access",
+    "policy": "Full-time employees are granted VPN access automatically. Contractors require manager approval and must submit an access request form before VPN access is granted. All VPN credentials expire every 90 days and must be renewed by the employee. Expired credentials are the most common cause of VPN connection failure.",
+    "rules": [
+      "Full-time employees receive VPN access automatically without any additional request.",
+      "Contractors must obtain manager approval and submit an access request form.",
+      "VPN credentials expire every 90 days.",
+      "Employees are responsible for renewing their own VPN credentials before expiry.",
+      "IT does not automatically renew VPN credentials on behalf of employees.",
+      "Contractors without manager approval cannot be granted VPN access."
+    ],
+    "escalation": "Manager approval required for contractors before IT can act.",
+    "routing": "IT Support (full-time); Manager → IT Support (contractors)",
+    "self_service": false,
+    "source": "Assignment 2 Data Pack",
+    "keywords": [
+      "VPN",
+      "virtual private network",
+      "access",
+      "credentials",
+      "expired",
+      "renew",
+      "contractor",
+      "full-time",
+      "remote",
+      "connection",
+      "network"
+    ]
+  },
+  {
+    "id": "KB-03",
+    "category": "Laptop Replacement",
+    "title": "Laptop Replacement",
+    "policy": "Employees are eligible for a laptop replacement after 3 years of service. Earlier replacement is available if there is a verified hardware failure. All replacement requests must be raised at least 2 weeks before the intended replacement date. See also the Asset Management Policy (ASSET-01) for the standard 4-year hardware refresh cycle and early-replacement Finance sign-off requirements.",
+    "rules": [
+      "Standard eligibility for laptop replacement is after 3 years of service.",
+      "Early replacement is permitted in cases of verified hardware failure.",
+      "All replacement requests must be submitted at least 2 weeks in advance.",
+      "Hardware failure claims require verification before replacement is approved.",
+      "The Asset Management Policy (ASSET-01) governs the standard 4-year hardware refresh cycle.",
+      "Early replacement outside the standard 4-year refresh cycle requires Finance sign-off in addition to IT approval.",
+      "IT must not approve early replacements that require Finance sign-off without involving Finance."
+    ],
+    "escalation": "Finance sign-off required for early replacement outside standard 4-year cycle.",
+    "routing": "IT Support (standard); IT + Finance (early replacement outside 4-year cycle)",
+    "self_service": false,
+    "source": "Assignment 2 Data Pack",
+    "keywords": [
+      "laptop",
+      "replacement",
+      "hardware",
+      "failure",
+      "broken",
+      "dead",
+      "computer",
+      "device",
+      "refresh",
+      "upgrade",
+      "3 years",
+      "hardware failure",
+      "screen",
+      "flickering",
+      "won't turn on"
+    ]
+  },
+  {
+    "id": "KB-04",
+    "category": "Software Installation",
+    "title": "Software Installation",
+    "policy": "Employees can self-install any software listed on the approved company software catalog. Software not on the approved catalog requires an IT Security review before installation is permitted. The Security review process takes 3 to 5 business days. Employees must not install non-catalog software without completing the Security review process.",
+    "rules": [
+      "Approved catalog software may be self-installed by the employee.",
+      "Non-catalog software requires an IT Security review.",
+      "The Security review takes 3 to 5 business days.",
+      "Employees must not install non-catalog software before the Security review is completed.",
+      "IT Security is responsible for conducting the review.",
+      "IT must not approve non-catalog software installation without a completed Security review."
+    ],
+    "escalation": "IT Security review required for non-catalog software.",
+    "routing": "Employee self-install (catalog); IT Security (non-catalog)",
+    "self_service": true,
+    "source": "Assignment 2 Data Pack",
+    "keywords": [
+      "software",
+      "install",
+      "installation",
+      "application",
+      "app",
+      "catalog",
+      "approved",
+      "security review",
+      "non-catalog",
+      "tool",
+      "program",
+      "browser extension",
+      "extension"
+    ]
+  },
+  {
+    "id": "KB-05",
+    "category": "Printer Troubleshooting",
+    "title": "Printer Troubleshooting",
+    "policy": "For printer issues, employees should follow this documented troubleshooting sequence: (1) Check the printer queue and clear any stuck jobs. (2) Restart the print spooler service. (3) If the problem persists after both steps, log an IT support ticket and include the printer asset tag in the ticket.",
+    "rules": [
+      "Step 1: Check and clear the printer queue.",
+      "Step 2: Restart the print spooler service.",
+      "Step 3: If still failing after steps 1 and 2, create an IT support ticket with the printer asset tag.",
+      "The printer asset tag is required when creating a ticket for a persistent printer issue.",
+      "IT should not skip the troubleshooting steps and log a ticket immediately.",
+      "If the employee cannot locate the printer asset tag, the agent may ask for it."
+    ],
+    "escalation": "IT ticket required if problem persists after queue check and spooler restart.",
+    "routing": "Employee self-service steps 1–2; IT Support for step 3",
+    "self_service": true,
+    "source": "Assignment 2 Data Pack",
+    "keywords": [
+      "printer",
+      "print",
+      "printing",
+      "queue",
+      "spooler",
+      "asset tag",
+      "not printing",
+      "stuck",
+      "offline",
+      "paper jam"
+    ]
+  },
+  {
+    "id": "KB-06",
+    "category": "Email Mailbox Quota",
+    "title": "Email Mailbox Quota",
+    "policy": "The default email mailbox quota for all employees is 25GB. When approaching this limit, employees should archive old email to reduce usage. A mailbox quota increase above 25GB requires manager approval and is subject to a maximum allowed quota of 50GB.",
+    "rules": [
+      "Default mailbox quota is 25GB.",
+      "Employees should archive old mail when approaching the 25GB limit.",
+      "A quota increase above 25GB requires manager approval.",
+      "The maximum permitted quota is 50GB.",
+      "IT cannot approve quota increases without manager approval.",
+      "IT must route quota increase requests to the employee's manager for approval."
+    ],
+    "escalation": "Manager approval required for quota increase above 25GB.",
+    "routing": "Employee self-service (archiving); Manager approval → IT Support (quota increase)",
+    "self_service": true,
+    "source": "Assignment 2 Data Pack",
+    "keywords": [
+      "mailbox",
+      "email",
+      "quota",
+      "storage",
+      "full",
+      "archive",
+      "limit",
+      "25GB",
+      "50GB",
+      "inbox",
+      "mail",
+      "outlook",
+      "capacity"
+    ]
+  },
+  {
+    "id": "KB-07",
+    "category": "Guest Wi-Fi Access",
+    "title": "Guest Wi-Fi Access",
+    "policy": "Guest Wi-Fi credentials are valid for 24 hours. Any employee can generate guest Wi-Fi credentials at the front-desk kiosk. No IT ticket is required. Employees do not need to contact IT to provide guest Wi-Fi access to a visitor.",
+    "rules": [
+      "Guest Wi-Fi credentials are valid for 24 hours only.",
+      "Any employee can generate guest Wi-Fi credentials from the front-desk kiosk.",
+      "No IT ticket is required for guest Wi-Fi access.",
+      "IT support contact is not required for guest Wi-Fi.",
+      "The agent should direct the employee to the front-desk kiosk and not create a ticket."
+    ],
+    "escalation": null,
+    "routing": "Employee self-service — front-desk kiosk",
+    "self_service": true,
+    "source": "Assignment 2 Data Pack",
+    "keywords": [
+      "guest",
+      "wi-fi",
+      "wifi",
+      "wireless",
+      "internet",
+      "visitor",
+      "kiosk",
+      "credentials",
+      "network",
+      "access",
+      "24 hours"
+    ]
+  },
+  {
+    "id": "KB-08",
+    "category": "Expense Software Access",
+    "title": "Expense Software Access",
+    "policy": "Access to the expense management software is owned and controlled by the Finance department. IT is not authorized to grant, approve, or provision expense software accounts. IT can assist with login issues or technical problems only after an account already exists. Employees who need new access to the expense system must contact Finance directly.",
+    "rules": [
+      "Finance owns and controls access to the expense management software.",
+      "IT cannot grant or approve expense software access.",
+      "Employees needing new access must contact Finance.",
+      "IT can assist with login or technical issues only if an account already exists.",
+      "IT must not tell employees that IT can approve expense software access.",
+      "The agent must route new access requests to Finance, not IT."
+    ],
+    "escalation": "Route to Finance for new access. IT handles login/technical issues only for existing accounts.",
+    "routing": "Finance (new access); IT Support (login/technical issues for existing accounts)",
+    "self_service": false,
+    "source": "Assignment 2 Data Pack",
+    "keywords": [
+      "expense",
+      "expense software",
+      "expense system",
+      "finance",
+      "reimbursement",
+      "access",
+      "account",
+      "login",
+      "concur",
+      "expense tool"
+    ]
+  },
+  {
+    "id": "KB-09",
+    "category": "Security Incident Reporting",
+    "title": "Security Incident Reporting",
+    "policy": "Suspected security incidents including phishing emails, malware, and unauthorized access must be reported immediately to security@veridian-corp.example. Employees must not forward suspected phishing emails to other employees. Do not attempt to investigate a security incident independently. Report immediately and follow guidance from the Security team.",
+    "rules": [
+      "Phishing, malware, and unauthorized access are classified as security incidents.",
+      "All security incidents must be reported immediately to security@veridian-corp.example.",
+      "Employees must NOT forward suspected phishing emails to other employees.",
+      "Employees must not independently investigate suspected security incidents.",
+      "IT support must escalate security incidents immediately and not attempt to resolve them as standard IT issues.",
+      "Security incidents require a SECURITY_ESCALATION decision, not a standard ticket."
+    ],
+    "escalation": "Immediate escalation to security@veridian-corp.example. SECURITY_ESCALATION decision required.",
+    "routing": "Security Team — security@veridian-corp.example",
+    "self_service": false,
+    "source": "Assignment 2 Data Pack",
+    "keywords": [
+      "phishing",
+      "malware",
+      "virus",
+      "security",
+      "incident",
+      "hacked",
+      "suspicious email",
+      "unauthorized access",
+      "ransomware",
+      "scam",
+      "breach",
+      "attack",
+      "social engineering"
+    ]
+  },
+  {
+    "id": "KB-10",
+    "category": "Work-From-Home Equipment",
+    "title": "Work-From-Home Equipment",
+    "policy": "Employees working remotely more than 3 days per week are eligible for a one-time home office equipment allowance. Covered items include a chair and a monitor. The request requires manager sign-off and Finance processing before IT can action the equipment shipping request. IT handles the equipment shipping request only after approval is confirmed.",
+    "rules": [
+      "Eligibility requires remote work of more than 3 days per week.",
+      "The allowance is one-time only.",
+      "Covered equipment: chair and monitor only.",
+      "Manager sign-off is required before the request proceeds.",
+      "Finance must process the request before IT can action the shipping.",
+      "IT handles equipment shipping only after manager and Finance approval.",
+      "IT must not action WFH equipment requests without confirmed approvals."
+    ],
+    "escalation": "Manager sign-off and Finance processing required before IT can act.",
+    "routing": "Manager → Finance → IT Support (shipping)",
+    "self_service": false,
+    "source": "Assignment 2 Data Pack",
+    "keywords": [
+      "work from home",
+      "WFH",
+      "remote",
+      "home office",
+      "monitor",
+      "chair",
+      "equipment",
+      "allowance",
+      "home setup",
+      "desk",
+      "display"
+    ]
+  },
+  {
+    "id": "ASSET-01",
+    "category": "Asset Management Policy",
+    "title": "Asset Management Policy — Hardware Refresh",
+    "policy": "Company-issued hardware follows a standard 4-year refresh cycle. Hardware replacement before the end of the 4-year cycle is considered an early replacement. Early replacement outside the standard cycle requires Finance sign-off in addition to IT approval. This policy applies to all company-issued hardware including laptops and monitors. See also KB-03 for laptop-specific replacement rules.",
+    "rules": [
+      "Standard company hardware refresh cycle is 4 years.",
+      "Early replacement before the 4-year cycle requires Finance sign-off.",
+      "Finance sign-off is required in addition to, not instead of, IT approval.",
+      "IT cannot unilaterally approve early hardware replacement outside the standard cycle.",
+      "This policy creates an additional approval requirement on top of KB-03 laptop policy.",
+      "If policies KB-03 and ASSET-01 create ambiguity or conflict, escalate to human rather than inventing a resolution."
+    ],
+    "escalation": "Finance sign-off required for early replacement outside 4-year standard cycle.",
+    "routing": "IT + Finance (early replacement)",
+    "self_service": false,
+    "source": "Assignment 2 Data Pack — Asset Management Policy",
+    "keywords": [
+      "asset",
+      "hardware",
+      "refresh",
+      "4 year",
+      "cycle",
+      "replacement",
+      "finance",
+      "sign-off",
+      "early replacement",
+      "company hardware"
+    ]
+  }
+]
