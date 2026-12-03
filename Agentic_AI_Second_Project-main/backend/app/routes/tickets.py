@@ -81,7 +81,9 @@ def create_ticket(payload: TicketCreate):
 @router.patch("/tickets/{ticket_id}", response_model=Ticket, tags=["Tickets"])
 def update_ticket(ticket_id: str, payload: TicketUpdate):
     """Update a prototype ticket's status or operational notes."""
-    updated = store.update_ticket_status(ticket_id.upper(), payload.status, payload.notes)
+    if not payload.status or not payload.status.strip():
+        raise HTTPException(status_code=422, detail="Ticket status cannot be empty.")
+    updated = store.update_ticket_status(ticket_id.upper(), payload.status.strip(), payload.notes)
     if not updated:
         raise HTTPException(status_code=404, detail=f"Ticket '{ticket_id}' not found.")
     return updated

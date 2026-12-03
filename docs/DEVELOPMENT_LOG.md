@@ -5,7 +5,7 @@
 - [x] **Phase 1**: Architecture and Integration Plan
 - [x] **Phase 2**: Unified Application Shell
 - [x] **Phase 3**: Agent Functionality and Upgrades
-- [ ] **Phase 4**: Testing and Hardening
+- [x] **Phase 4**: Testing and Hardening
 - [ ] **Phase 5**: Live Demo and Documentation
 
 ---
@@ -120,3 +120,27 @@
 ### Remaining Tasks (Scheduled for Phase 4 & 5)
 - Expand `hub/backend/tests/` for comprehensive negative testing, duplicate handling, error handling, restart persistence, and cross-agent isolation.
 - Finalize `USER_GUIDE.md`, `DEMO_SCRIPT.md`, `PRESENTATION_GUIDE.md`, and `KNOWN_LIMITATIONS.md`.
+
+---
+
+## Phase 4 — Testing and Hardening (2026-12-03)
+
+### What Was Done
+1. **Input & Error Hardening:**
+   - Updated `validate_uploaded_file()` in `hub/backend/app/services/expense_service.py` to verify real image integrity via Pillow (`img.verify()`), rejecting corrupt JPG/PNG uploads with HTTP `400` instead of silently falling back to demo data.
+   - Added empty-status `422` validation on `PATCH /api/it/tickets/{ticket_id}` in `Agentic_AI_Second_Project-main/backend/app/routes/tickets.py`.
+2. **Comprehensive Phase 4 Test Suite (`hub/backend/tests/test_phase4_hardening.py`):**
+   - Verified invalid inputs (empty file `400`, >10 MB `413`, corrupt image `400`, invalid review `422`, empty IT chat `422`, missing ticket `404`, empty status patch `422`).
+   - Verified simulated LLM/Vision API outage resilience on both agents and confirmed fake API keys never leak in `/api/platform/health` or `/api/platform/audit`.
+   - Verified 24h duplicate receipt detection, mixed 3-receipt bulk processing, and measured processing latency in analytics.
+   - Verified strict cross-agent data isolation (Agent 1 actions never alter Agent 2 counts/tickets and vice versa).
+3. **Live HTTP Round-Trip Verification:** Tested live `uvicorn` server on `:8000` with `httpx` across all key platform, expense, and IT Support workflows.
+4. **Original Regression Suites:** Re-ran all original tests across both repositories (`23/23`, `49/49`, `14/14`, `32/32` passing).
+
+### Files Created / Modified
+- **Created:** `hub/backend/tests/test_phase4_hardening.py`
+- **Modified:** `hub/backend/app/services/expense_service.py`, `hub/backend/tests/test_gateway_smoke.py`, `Agentic_AI_Second_Project-main/backend/app/routes/tickets.py`, `docs/DEVELOPMENT_LOG.md`, `docs/TEST_RESULTS.md`
+
+### Remaining Tasks (Scheduled for Phase 5)
+- Write final documentation suite (`docs/USER_GUIDE.md`, `docs/DEMO_SCRIPT.md`, `docs/PRESENTATION_GUIDE.md`, `docs/KNOWN_LIMITATIONS.md`).
+- Generate realistic sample receipt PNG images (`samples/`) for live demo uploads and rehearse end-to-end startup & walkthrough.

@@ -1,9 +1,11 @@
 """Phase 2 smoke tests for the Unified Enterprise AI Operations Hub gateway."""
 from __future__ import annotations
 
+import io
 import sys
 from pathlib import Path
 
+from PIL import Image
 import pytest
 from fastapi.testclient import TestClient
 
@@ -44,7 +46,9 @@ def test_expense_agent_gateway_routes(gateway_client: TestClient):
     assert h.status_code == 200
     assert h.json()["status"] == "ok"
 
-    files = {"image": ("sample.jpg", b"fake-receipt-bytes", "image/jpeg")}
+    buf = io.BytesIO()
+    Image.new("RGB", (20, 20), color=(255, 255, 255)).save(buf, format="PNG")
+    files = {"image": ("sample.png", buf.getvalue(), "image/png")}
     data = {"employeeId": "emp_hub_1", "departmentId": "dept_eng"}
     parsed = gateway_client.post("/api/expense/parse-receipt", data=data, files=files)
     assert parsed.status_code == 200

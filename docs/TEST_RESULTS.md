@@ -102,3 +102,21 @@
   - Project 2 `validate_data.py`: **49 / 49 PASSED**
   - Project 2 `test_api_endpoints.py`: **14 / 14 PASSED**
   - Project 2 `test_all_15_requests.py`: **32 / 32 PASSED** (0 failures; fixed all 3 Phase 0 fallback failures)
+
+---
+
+## Phase 4 — Testing & Hardening Verification (2026-12-03)
+
+- **Hub Backend Full Suite (`hub/backend`, `pytest -v`):** **10 / 10 PASSED** (`3.19s`):
+  - `test_gateway_smoke.py`: 3/3 PASSED
+  - `test_phase3_upgrades.py`: 3/3 PASSED
+  - `test_phase4_hardening.py`: 4/4 PASSED (`test_invalid_inputs_across_both_agents`, `test_api_failure_resilience_and_no_secret_exposure`, `test_duplicate_detection_bulk_mixed_and_measured_analytics`, `test_cross_agent_data_isolation`)
+- **Live HTTP End-to-End Check (`uvicorn` on `:8000` + `httpx`):** **PASS (`LIVE_HTTP_E2E_OK`)**
+- **Hub Frontend (`hub/frontend`):**
+  - `npm run lint` (`oxlint`): **0 warnings, 0 errors** (17 files)
+  - `npm run build` (`vite build`): **PASS** (`30 modules`, `252ms`)
+- **Original Project Suites (Post-Phase 4 Hardening):**
+  - Project 1 `pytest -q`: **23 / 23 PASSED** (`0.85s`)
+  - Project 2 `validate_data.py`: **49 / 49 PASSED**
+  - Project 2 `test_api_endpoints.py`: **14 / 14 PASSED**
+  - Project 2 `test_all_15_requests.py`: **32 / 32 PASSED**

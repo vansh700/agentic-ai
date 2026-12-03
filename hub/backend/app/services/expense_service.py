@@ -187,9 +187,18 @@ def validate_uploaded_file(filename: str, content_type: Optional[str], raw_bytes
             raise ValueError("Invalid PDF receipt file (missing %PDF header).")
         return "application/pdf"
 
-    if ext == ".png" or ct == "image/png" or raw_bytes[:8] == b"\x89PNG\r\n\x1a\n":
+    try:
+        with Image.open(io.BytesIO(raw_bytes)) as img:
+            img.verify()
+            fmt = (img.format or "").upper()
+    except Exception:
+        raise ValueError("Invalid or corrupted image file. Please upload a valid JPG, PNG, or PDF receipt.")
+
+    if fmt == "PNG":
         return "image/png"
-    return "image/jpeg"
+    if fmt in ("JPEG", "JPG", "WEBP"):
+        return "image/jpeg"
+    raise ValueError(f"Unsupported image format '{fmt}'. Allowed formats: JPG, PNG, PDF.")
 
 
 def _build_demo_extraction(sample_type: str) -> Dict[str, Any]:
