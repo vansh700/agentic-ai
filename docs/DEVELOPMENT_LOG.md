@@ -2,7 +2,7 @@
 
 ## Overall Progress Checklist
 - [x] **Phase 0**: Discovery and Baseline
-- [ ] **Phase 1**: Architecture and Integration Plan
+- [x] **Phase 1**: Architecture and Integration Plan
 - [ ] **Phase 2**: Unified Application Shell
 - [ ] **Phase 3**: Agent Functionality and Upgrades
 - [ ] **Phase 4**: Testing and Hardening
@@ -38,3 +38,35 @@
 
 ### Remaining Tasks & Next Step
 - Obtain user confirmation on open questions (API keys, PDF support scope, Agent 1–2 handoff preference, Git setup, unified port) and approval to begin **Phase 1**.
+
+---
+
+## Phase 1 — Architecture and Integration Plan (2026-12-03)
+
+### What Was Done
+1. Initialized a Git repository in the workspace root with `.gitignore` protecting `.env`, `.venv`, `node_modules`, `*.db`, and `.zip` backups; committed the clean Phase 0 baseline on `main` and branched `integration`.
+2. Defined unified environment configuration in `.env.example` supporting both Gemini (`GEMINI_API_KEY` / `LLM_API_KEY`) and optional Anthropic (`ANTHROPIC_API_KEY`) keys, plus isolated storage paths (`EXPENSE_DB_PATH`, `VERIDIAN_RUNTIME_DB_PATH`).
+3. Designed the Unified FastAPI Gateway + React 19/Vite architecture, solving the `app/` package-name collision via relative imports + module aliases (`expense_agent`, `veridian_agent`) so zero business logic is duplicated.
+4. Specified exact REST API contracts for `/api/platform/*`, `/api/expense/*`, and `/api/it/*`, preserving existing agent payloads while planning Phase 3 upgrades (mock vs. live OCR provenance, human review action, PDF handling, fallback fixes, and runtime IT persistence).
+5. Documented the step-by-step migration plan, rollback strategy, and engineering decisions.
+
+### Files Created / Modified
+- **Created:**
+  - `.gitignore` — root ignore rules (secrets, virtualenvs, DBs, zips)
+  - `.env.example` — unified environment template
+  - `docs/ARCHITECTURE.md` — unified frontend/backend architecture & isolation model
+  - `docs/API_CONTRACTS.md` — full REST endpoint contracts
+  - `docs/INTEGRATION_PLAN.md` — target layout, phase plan, and rollback strategy
+  - `docs/DECISIONS.md` — recorded architectural decisions and sensible defaults
+- **Modified:**
+  - `docs/DEVELOPMENT_LOG.md` — updated checklist and Phase 1 entry
+- **Application code modified:** None (Phase 1 is planning & architecture only).
+
+### Commands Executed
+- `git init -b main`, `git add .`, `git commit -m "chore: baseline repositories and Phase 0 assessment"`, `git checkout -b integration`
+
+### Tests Run
+- None in Phase 1 (no application code changed; baseline tests from Phase 0 remain valid).
+
+### Remaining Tasks & Next Step
+- Await user approval to begin **Phase 2 — Unified Application Shell** (converting internal imports to relative imports, building `hub/backend` FastAPI gateway, and building the unified `hub/frontend` React shell with all 9 navigation views).
