@@ -9,8 +9,8 @@ Key principles:
 """
 
 from __future__ import annotations
-from app.agent.retriever import RetrievalResult
-from app.models.schemas import ChatMessage
+from .retriever import RetrievalResult
+from ..models.schemas import ChatMessage
 
 
 # ── Allowed decisions (enforced here AND in orchestrator) ─────────────────────

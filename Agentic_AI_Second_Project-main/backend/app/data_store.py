@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-from app.models.schemas import (
+from .models.schemas import (
     KnowledgeBaseEntry,
     EmployeeRequest,
     Ticket,

@@ -23,16 +23,16 @@ from typing import Optional
 from google import genai
 from google.genai import types as genai_types
 
-from app.config import settings
-from app.data_store import store
-from app.models.schemas import (
+from ..config import settings
+from ..data_store import store
+from ..models.schemas import (
     AgentDecision,
     ChatRequest,
     ChatResponse,
     TicketCreate,
 )
-from app.agent.retriever import retrieve, RetrievalResult
-from app.agent.prompt import (
+from .retriever import retrieve, RetrievalResult
+from .prompt import (
     VALID_DECISIONS,
     build_system_prompt,
     build_user_prompt,

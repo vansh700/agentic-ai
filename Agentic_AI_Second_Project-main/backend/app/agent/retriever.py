@@ -11,8 +11,8 @@ import re
 import logging
 from dataclasses import dataclass, field
 
-from app.data_store import store
-from app.models.schemas import KnowledgeBaseEntry, EmployeeRequest, Ticket
+from ..data_store import store
+from ..models.schemas import KnowledgeBaseEntry, EmployeeRequest, Ticket
 
 logger = logging.getLogger(__name__)
 

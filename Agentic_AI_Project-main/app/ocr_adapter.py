@@ -12,10 +12,10 @@ import json
 import uuid
 from typing import Dict
 
-from app.categorizer import categorize_expense
-from app.validator import validate_extraction
-from app.audit_engine import audit_expense
-from app.config import get_anthropic_key, get_anthropic_workspace_id, get_gemini_key
+from .categorizer import categorize_expense
+from .validator import validate_extraction
+from .audit_engine import audit_expense
+from .config import get_anthropic_key, get_anthropic_workspace_id, get_gemini_key
 
 
 # ---------------------------------------------------------------------------

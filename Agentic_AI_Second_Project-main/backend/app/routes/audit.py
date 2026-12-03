@@ -4,8 +4,8 @@
 
 from typing import Optional
 from fastapi import APIRouter, Query
-from app.models.schemas import AuditEntry
-from app.data_store import store
+from ..models.schemas import AuditEntry
+from ..data_store import store
 
 router = APIRouter()
 

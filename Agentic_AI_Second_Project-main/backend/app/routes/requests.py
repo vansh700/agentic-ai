@@ -4,8 +4,8 @@
 
 from typing import Optional
 from fastapi import APIRouter, HTTPException, Query
-from app.models.schemas import EmployeeRequest
-from app.data_store import store
+from ..models.schemas import EmployeeRequest
+from ..data_store import store
 
 router = APIRouter()
 

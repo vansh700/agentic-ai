@@ -7,7 +7,7 @@ from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Query
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.schemas import (
+from .schemas import (
     ParseResponse,
     BulkUploadResponse,
     AnalyticsDashboardResponse,
@@ -15,10 +15,10 @@ from app.schemas import (
     AnalyticsTrends,
     FlaggedReceiptItem
 )
-from app.ocr_adapter import extract_from_image
-from app.validator import validate_extraction
-from app.audit_engine import audit_expense
-from app.db import (
+from .ocr_adapter import extract_from_image
+from .validator import validate_extraction
+from .audit_engine import audit_expense
+from .db import (
     init_db,
     save_receipt,
     get_receipt,
@@ -200,7 +200,7 @@ async def debug_env():
     """Expose API config status for diagnosing live deployment issues."""
     import anthropic
     import google.generativeai as genai
-    from app.config import get_anthropic_key, get_anthropic_workspace_id, get_gemini_key
+    from .config import get_anthropic_key, get_anthropic_workspace_id, get_gemini_key
 
     api_key = get_anthropic_key()
     workspace_id = get_anthropic_workspace_id()
@@ -221,7 +221,7 @@ async def debug_env():
         try:
             import PIL.Image
             import io as _io
-            from app.ocr_adapter import _SYSTEM_PROMPT
+            from .ocr_adapter import _SYSTEM_PROMPT
             # Create a tiny 10x10 white test image
             test_img = PIL.Image.new("RGB", (10, 10), color=(255, 255, 255))
             genai.configure(api_key=gemini_key)

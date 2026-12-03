@@ -7,8 +7,8 @@ Delegates to the agent orchestrator which runs:
 
 import logging
 from fastapi import APIRouter, HTTPException
-from app.models.schemas import ChatRequest, ChatResponse
-from app.agent.orchestrator import run_agent
+from ..models.schemas import ChatRequest, ChatResponse
+from ..agent.orchestrator import run_agent
 
 logger = logging.getLogger(__name__)
 router = APIRouter()

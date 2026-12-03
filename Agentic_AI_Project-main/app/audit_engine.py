@@ -11,8 +11,8 @@ Evaluates receipt extraction and categorization against enterprise expense polic
     - Rejection for prohibited items
 """
 from typing import List, Dict, Any, Optional, Tuple
-from app.schemas import Compliance, PolicyCheck, Flag, Approval, Extraction, Categorization
-from app.validator import ValidationResult
+from .schemas import Compliance, PolicyCheck, Flag, Approval, Extraction, Categorization
+from .validator import ValidationResult
 
 # Prohibited purchase keywords
 PROHIBITED_ITEMS = {

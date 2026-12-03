@@ -17,9 +17,9 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.config import settings
-from app.data_store import store
-from app.routes import health, knowledge_base, requests, tickets, audit, chat
+from .config import settings
+from .data_store import store
+from .routes import health, knowledge_base, requests, tickets, audit, chat
 
 # ─── Logging ───────────────────────────────────────────────────────────────────
 

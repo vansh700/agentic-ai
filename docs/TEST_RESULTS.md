@@ -63,3 +63,22 @@
 ### 2.5 Live Server Startup Probe
 - **Command:** `uvicorn app.main:app --host 127.0.0.1 --port 8012`
 - `GET /api/health` → `200 OK` (`{"status":"ok","version":"0.1.0","environment":"development","data_loaded":{"knowledge_base":11,"employee_requests":15,"tickets":8,"audit_entries":0},...}`).
+
+---
+
+## Phase 2 — Unified Application Shell Verification (2026-12-03)
+
+- **Unified Frontend Lint (`hub/frontend`, `npm run lint`):** **PASS** — `0 warnings, 0 errors` (17 files checked).
+- **Unified Frontend Build (`hub/frontend`, `npm run build`):** **PASS** — `30 modules transformed`, built in `480ms`.
+- **Unified Gateway Smoke Tests (`hub/backend`, `pytest -v`):** **3 / 3 PASSED** (`2.18s`):
+  - `test_platform_health_and_overview` — PASSED
+  - `test_expense_agent_gateway_routes` — PASSED
+  - `test_it_support_agent_gateway_routes` — PASSED
+- **Live Server Startup Probe (`uvicorn app.main:app --port 8000`):**
+  - `GET /` → `200 OK` (`text/html`)
+  - `GET /api/platform/health` → `200 OK`
+  - `GET /api/it/knowledge-base` → `200 OK`
+  - `GET /api/expense/analytics/dashboard` → `200 OK`
+- **Original Regression Check:**
+  - Project 1 (`Agentic_AI_Project-main`, `pytest -q`): **23 / 23 PASSED**
+  - Project 2 (`Agentic_AI_Second_Project-main`, `validate_data.py` & `test_api_endpoints.py`): **49 / 49 PASSED** and **14 / 14 PASSED**

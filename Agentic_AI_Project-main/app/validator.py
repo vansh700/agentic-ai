@@ -5,7 +5,7 @@ and image confidence quality thresholding (<0.80 indicates low confidence per PR
 """
 from typing import List, Dict, Any, Optional
 from pydantic import BaseModel
-from app.schemas import Extraction, Item
+from .schemas import Extraction, Item
 
 
 class ValidationResult(BaseModel):

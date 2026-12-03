@@ -12,7 +12,7 @@ Classifies expenses into one of the 7 PRD categories:
 Uses vendor signature matching and line-item keyword heuristics.
 """
 from typing import List, Dict, Any, Optional
-from app.schemas import Categorization, Item
+from .schemas import Categorization, Item
 
 CATEGORY_RULES = {
     "Travel": {

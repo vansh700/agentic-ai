@@ -3,7 +3,7 @@
 ## Overall Progress Checklist
 - [x] **Phase 0**: Discovery and Baseline
 - [x] **Phase 1**: Architecture and Integration Plan
-- [ ] **Phase 2**: Unified Application Shell
+- [x] **Phase 2**: Unified Application Shell
 - [ ] **Phase 3**: Agent Functionality and Upgrades
 - [ ] **Phase 4**: Testing and Hardening
 - [ ] **Phase 5**: Live Demo and Documentation
@@ -70,3 +70,30 @@
 
 ### Remaining Tasks & Next Step
 - Await user approval to begin **Phase 2 — Unified Application Shell** (converting internal imports to relative imports, building `hub/backend` FastAPI gateway, and building the unified `hub/frontend` React shell with all 9 navigation views).
+
+---
+
+## Phase 2 — Unified Application Shell (2026-12-03)
+
+### What Was Done
+1. **Relative Import Conversion (Zero Duplication):** Converted `from app.*` internal imports to relative imports across `Agentic_AI_Project-main/app/` (5 files + `__init__.py`) and `Agentic_AI_Second_Project-main/backend/app/` (11 files) so both packages can coexist in one Python process while keeping all original tests working.
+2. **Unified FastAPI Gateway (`hub/backend`):**
+   - Created `loader.py` to mount `Agentic_AI_Project-main/app` as `expense_agent` and `Agentic_AI_Second_Project-main/backend/app` as `veridian_agent`.
+   - Created `config.py` bridging `GEMINI_API_KEY` / `LLM_API_KEY` and defaulting isolated storage paths to `hub/data/expenses.db` and `hub/data/veridian_runtime.db`.
+   - Created routers for `/api/platform/*` (`health`, `overview`, read-only `audit`), `/api/expense/*`, and `/api/it/*`, plus `main.py` with CORS, global safe error handler, and static serving of built frontend assets.
+3. **Unified React 19 + Vite Frontend (`hub/frontend`):**
+   - Built responsive sidebar + mobile topbar shell for **Enterprise AI Operations Hub** with all 9 required views (`OverviewDashboard`, `ExpenseWorkspace`, `ExpenseReview`, `ITSupportWorkspace`, `ITTicketDesk`, `KnowledgeBase`, `AnalyticsReports`, `ActivityAuditLogs`, `SystemHealth`), connected directly to real gateway APIs.
+4. **Verified End-to-End:** Built frontend (`oxlint`: 0 errors, `vite build`: 30 modules), ran gateway smoke tests (3/3 passed), probed live FastAPI server on `:8000`, and re-ran both original test suites (23/23 and 49/49 + 14/14).
+
+### Files Created / Modified
+- **Modified (targeted relative imports only):**
+  - `Agentic_AI_Project-main/app/`: `audit_engine.py`, `categorizer.py`, `validator.py`, `ocr_adapter.py`, `main.py` (+ created `__init__.py`)
+  - `Agentic_AI_Second_Project-main/backend/app/`: `main.py`, `data_store.py`, `agent/orchestrator.py`, `agent/prompt.py`, `agent/retriever.py`, `routes/{audit,chat,health,knowledge_base,requests,tickets}.py`
+- **Created (`hub/`):**
+  - `hub/backend/requirements.txt`, `hub/backend/app/{__init__,config,loader,main}.py`, `hub/backend/app/routes/{platform,expense,it_support}.py`, `hub/backend/tests/test_gateway_smoke.py`
+  - `hub/frontend/{package.json,package-lock.json,vite.config.js,index.html}`, `hub/frontend/src/{main.jsx,App.jsx,index.css,api/client.js}`, `hub/frontend/src/components/{Icons,ErrorBoundary,KBModal,ReceiptDetailModal}.jsx`, `hub/frontend/src/pages/{OverviewDashboard,ExpenseWorkspace,ExpenseReview,ITSupportWorkspace,ITTicketDesk,KnowledgeBase,AnalyticsReports,ActivityAuditLogs,SystemHealth}.jsx`
+- **Updated:** `docs/DEVELOPMENT_LOG.md`, `docs/TEST_RESULTS.md`
+
+### Remaining Tasks (Scheduled for Phase 3)
+- Agent 1: Human review approve/reject/resubmit endpoint + UI buttons, PDF handling, realistic clean & problematic sample receipts, replace hardcoded `"2 min"` approval time, unique mock receipt IDs, and Expense audit table.
+- Agent 2: Fix fallback bugs (`retriever.py` cross-employee ticket leakage, `KB-09` priority, `KB-01`/`KB-02`/`KB-07` priority ordering), persist runtime IT tickets & audit logs to `hub/data/veridian_runtime.db`, and add prototype ticket status update (`PATCH /api/it/tickets/{id}`).

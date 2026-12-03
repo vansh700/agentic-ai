@@ -4,9 +4,9 @@
 
 from datetime import datetime, timezone
 from fastapi import APIRouter
-from app.models.schemas import HealthResponse
-from app.data_store import store
-from app.config import settings
+from ..models.schemas import HealthResponse
+from ..data_store import store
+from ..config import settings
 
 router = APIRouter()
 
