@@ -6,7 +6,7 @@
 - [x] **Phase 2**: Unified Application Shell
 - [x] **Phase 3**: Agent Functionality and Upgrades
 - [x] **Phase 4**: Testing and Hardening
-- [ ] **Phase 5**: Live Demo and Documentation
+- [x] **Phase 5**: Live Demo and Documentation
 
 ---
 
@@ -144,3 +144,23 @@
 ### Remaining Tasks (Scheduled for Phase 5)
 - Write final documentation suite (`docs/USER_GUIDE.md`, `docs/DEMO_SCRIPT.md`, `docs/PRESENTATION_GUIDE.md`, `docs/KNOWN_LIMITATIONS.md`).
 - Generate realistic sample receipt PNG images (`samples/`) for live demo uploads and rehearse end-to-end startup & walkthrough.
+
+---
+
+## Phase 5 — Live Demo and Documentation (2026-12-03)
+
+### What Was Done
+1. Generated 3 realistic sample receipt PNG images in `hub/samples/` (`receipt_clean_chipotle.png`, `receipt_flagged_steakhouse_wine.png`, `receipt_travel_uber.png`) for live upload demonstrations.
+2. Authored the complete documentation suite in plain English:
+   - `docs/USER_GUIDE.md` — clean startup instructions (single-server `:8000` and dev `:5173`), 9-module walkthrough, and test commands.
+   - `docs/DEMO_SCRIPT.md` — repeatable step-by-step live demo walkthrough for both agents.
+   - `docs/PRESENTATION_GUIDE.md` — student-friendly panel presentation talking points and Q&A.
+   - `docs/KNOWN_LIMITATIONS.md` — honest documentation of simulated/prototype boundaries.
+3. Verified every live demo scenario end-to-end against a running `uvicorn` server (`ALL_LIVE_DEMO_SCENARIOS_VERIFIED`) and re-ran the full test matrix across all projects (`10/10` hub tests, `23/23` Project 1 tests, `49/49` + `14/14` + `32/32` Project 2 tests, `0` frontend lint errors).
+
+### Files Created / Modified
+- **Created:** `hub/samples/{receipt_clean_chipotle,receipt_flagged_steakhouse_wine,receipt_travel_uber}.png`, `docs/{USER_GUIDE,KNOWN_LIMITATIONS,DEMO_SCRIPT,PRESENTATION_GUIDE}.md`
+- **Modified:** `docs/DEVELOPMENT_LOG.md`, `docs/TEST_RESULTS.md`
+
+### Final Status
+All 6 phases (Phase 0 through Phase 5) are complete and verified. Ready for live evaluation.

@@ -120,3 +120,17 @@
   - Project 2 `validate_data.py`: **49 / 49 PASSED**
   - Project 2 `test_api_endpoints.py`: **14 / 14 PASSED**
   - Project 2 `test_all_15_requests.py`: **32 / 32 PASSED**
+
+---
+
+## Phase 5 — Final Pre-Demo Verification (2026-12-03)
+
+- **Live Demo Scenarios Script (`uvicorn` `:8000` + `hub/samples/*.png`):** **PASS (`ALL_LIVE_DEMO_SCENARIOS_VERIFIED`)**
+  - Verified `/` HTML UI, `/api/platform/health`, `/api/platform/overview`, clean receipt PNG upload, flagged receipt + human approval override, mixed bulk batch + analytics, IT Guest Wi-Fi (`KB-07`), IT Password Lockout (`KB-01`) + ticket resolution (`PATCH`), IT Phishing (`SECURITY_ESCALATION`), and combined `/api/platform/audit`.
+- **Unified Hub Backend (`hub/backend`, `pytest -v`):** **10 / 10 PASSED** (`1.93s`)
+- **Unified Hub Frontend (`hub/frontend`):** `oxlint` **0 warnings, 0 errors**; `vite build` **PASS** (`30 modules`, `234ms`)
+- **Original Project 1 (`Agentic_AI_Project-main`, `pytest -q`):** **23 / 23 PASSED** (`0.88s`)
+- **Original Project 2 (`Agentic_AI_Second_Project-main`):**
+  - `tests/validate_data.py`: **49 / 49 PASSED**
+  - `tests/test_api_endpoints.py`: **14 / 14 PASSED**
+  - `tests/test_all_15_requests.py`: **32 / 32 PASSED**
